@@ -4,13 +4,6 @@ import { WeightCategoryController } from '../controllers/weight-category.control
 import { WeightCategorySchema, WeightCategorySchemaFactory } from '@/infrastructure/database/schemas/weight-category.schema';
 import { MongooseWeightCategoryRepository } from '@/infrastructure/repositories/mongoose-weight-category.repository';
 import { WeightCategoryRepository, WEIGHT_CATEGORY_REPOSITORY } from '@/domain/repositories/weight-category.repository';
-import {
-  CreateWeightCategoryUseCase,
-  GetWeightCategoriesUseCase,
-  GetWeightCategoryByIdUseCase,
-  UpdateWeightCategoryUseCase,
-  DeleteWeightCategoryUseCase,
-} from '@/application/use-cases/weight-category';
 
 @Module({
   imports: [
@@ -24,11 +17,6 @@ import {
       provide: WEIGHT_CATEGORY_REPOSITORY,
       useClass: MongooseWeightCategoryRepository,
     },
-    CreateWeightCategoryUseCase,
-    GetWeightCategoriesUseCase,
-    GetWeightCategoryByIdUseCase,
-    UpdateWeightCategoryUseCase,
-    DeleteWeightCategoryUseCase,
   ],
   exports: [WEIGHT_CATEGORY_REPOSITORY],
 })

@@ -1,11 +1,8 @@
-import { Injectable, Inject, NotFoundException } from '@nestjs/common';
-import { FIGHTER_REPOSITORY, FighterRepository } from '@/domain/repositories/fighter.repository';
+import { FighterRepository } from '@/domain/repositories/fighter.repository';
 import { Fighter } from '@/domain/entities/fighter.entity';
 
-@Injectable()
 export class GetFighterByIdUseCase {
   constructor(
-    @Inject(FIGHTER_REPOSITORY)
     private readonly fighterRepository: FighterRepository,
   ) {}
 
@@ -13,7 +10,7 @@ export class GetFighterByIdUseCase {
     const fighter = await this.fighterRepository.findById(id);
     
     if (!fighter) {
-      throw new NotFoundException(`Fighter with ID ${id} not found`);
+      throw new Error(`Fighter with ID ${id} not found`);
     }
 
     return fighter;

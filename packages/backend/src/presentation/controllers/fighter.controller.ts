@@ -8,11 +8,13 @@ import {
   Delete,
   UseInterceptors,
   UploadedFile,
+  Inject,
 } from "@nestjs/common";
 import { FileInterceptor } from "@nestjs/platform-express";
 import { diskStorage } from "multer";
 import { extname } from "path";
 import { v4 as uuidv4 } from "uuid";
+import { FIGHTER_REPOSITORY, FighterRepository } from "@/domain/repositories/fighter.repository";
 import { CreateFighterDto } from "@/application/dtos/create-fighter.dto";
 import { UpdateFighterDto } from "@/application/dtos/update-fighter.dto";
 import {
@@ -26,11 +28,8 @@ import {
 @Controller("fighters")
 export class FighterController {
   constructor(
-    private readonly createFighterUseCase: CreateFighterUseCase,
-    private readonly getFightersUseCase: GetFightersUseCase,
-    private readonly getFighterByIdUseCase: GetFighterByIdUseCase,
-    private readonly updateFighterUseCase: UpdateFighterUseCase,
-    private readonly deleteFighterUseCase: DeleteFighterUseCase,
+    @Inject(FIGHTER_REPOSITORY)
+    private readonly fighterRepository: FighterRepository,
   ) {}
 
   @Post()
@@ -50,17 +49,20 @@ export class FighterController {
     @UploadedFile() file?: Express.Multer.File,
   ) {
     const photoUrl = file ? `/uploads/fighters/${file.filename}` : undefined;
-    return this.createFighterUseCase.execute(createFighterDto, photoUrl);
+    const createFighterUseCase = new CreateFighterUseCase(this.fighterRepository);
+    return createFighterUseCase.execute(createFighterDto, photoUrl);
   }
 
   @Get()
   findAll() {
-    return this.getFightersUseCase.execute();
+    const getFightersUseCase = new GetFightersUseCase(this.fighterRepository);
+    return getFightersUseCase.execute();
   }
 
   @Get(":id")
   findOne(@Param("id") id: string) {
-    return this.getFighterByIdUseCase.execute(id);
+    const getFighterByIdUseCase = new GetFighterByIdUseCase(this.fighterRepository);
+    return getFighterByIdUseCase.execute(id);
   }
 
   @Patch(":id")
@@ -81,11 +83,13 @@ export class FighterController {
     @UploadedFile() file?: Express.Multer.File,
   ) {
     const photoUrl = file ? `/uploads/fighters/${file.filename}` : undefined;
-    return this.updateFighterUseCase.execute(id, updateFighterDto, photoUrl);
+    const updateFighterUseCase = new UpdateFighterUseCase(this.fighterRepository);
+    return updateFighterUseCase.execute(id, updateFighterDto, photoUrl);
   }
 
   @Delete(":id")
   remove(@Param("id") id: string) {
-    return this.deleteFighterUseCase.execute(id);
+    const deleteFighterUseCase = new DeleteFighterUseCase(this.fighterRepository);
+    return deleteFighterUseCase.execute(id);
   }
 }

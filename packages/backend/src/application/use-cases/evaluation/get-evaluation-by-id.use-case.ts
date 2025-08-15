@@ -1,11 +1,8 @@
-import { Injectable, Inject, NotFoundException } from '@nestjs/common';
-import { EVALUATION_REPOSITORY, EvaluationRepository } from '@/domain/repositories/evaluation.repository';
+import { EvaluationRepository } from '@/domain/repositories/evaluation.repository';
 import { Evaluation } from '@/domain/entities/evaluation.entity';
 
-@Injectable()
 export class GetEvaluationByIdUseCase {
   constructor(
-    @Inject(EVALUATION_REPOSITORY)
     private readonly evaluationRepository: EvaluationRepository,
   ) {}
 
@@ -13,7 +10,7 @@ export class GetEvaluationByIdUseCase {
     const evaluation = await this.evaluationRepository.findById(id);
     
     if (!evaluation) {
-      throw new NotFoundException(`Evaluation with ID ${id} not found`);
+      throw new Error(`Evaluation with ID ${id} not found`);
     }
 
     return evaluation;

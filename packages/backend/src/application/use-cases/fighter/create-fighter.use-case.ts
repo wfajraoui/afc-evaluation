@@ -1,12 +1,9 @@
-import { Injectable, Inject } from '@nestjs/common';
-import { FIGHTER_REPOSITORY, FighterRepository } from '@/domain/repositories/fighter.repository';
+import { FighterRepository } from '@/domain/repositories/fighter.repository';
 import { Fighter } from '@/domain/entities/fighter.entity';
 import { CreateFighterDto } from '@/application/dtos/create-fighter.dto';
 
-@Injectable()
 export class CreateFighterUseCase {
   constructor(
-    @Inject(FIGHTER_REPOSITORY)
     private readonly fighterRepository: FighterRepository,
   ) {}
 
