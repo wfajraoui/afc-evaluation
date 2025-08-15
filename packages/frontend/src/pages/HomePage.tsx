@@ -1,0 +1,258 @@
+import { useState } from 'react';
+import { useNavigate } from 'react-router-dom';
+import { useQuery } from '@tanstack/react-query';
+import {
+  Table,
+  Button,
+  Space,
+  Typography,
+  Tag,
+  Avatar,
+  Pagination,
+  message,
+  Spin,
+} from 'antd';
+import { PlusOutlined, EyeOutlined, EditOutlined } from '@ant-design/icons';
+import { Fighter } from '@/types';
+import FighterModal from '@/components/FighterModal';
+import { fighterApi } from '@/services/api';
+import dayjs from 'dayjs';
+
+const { Title } = Typography;
+
+const HomePage = () => {
+  const navigate = useNavigate();
+  const [isModalVisible, setIsModalVisible] = useState(false);
+  const [editingFighter, setEditingFighter] = useState<Fighter | undefined>();
+  const [currentPage, setCurrentPage] = useState(1);
+  const [pageSize, setPageSize] = useState(10);
+
+  // Fetch fighters using TanStack Query
+  const { data: fighters = [], isLoading, error, refetch } = useQuery({
+    queryKey: ['fighters'],
+    queryFn: async () => {
+      const response = await fighterApi.getAll();
+      return response.data;
+    },
+  });
+
+  if (error) {
+    message.error('Erreur lors du chargement des fighters');
+  }
+
+  const columns = [
+    {
+      title: 'Nom Prénom',
+      dataIndex: 'name',
+      key: 'name',
+      render: (_: any, record: Fighter) => (
+        <Space>
+          <Avatar
+            size={40}
+            src={record.photoUrl}
+            style={{ backgroundColor: '#1890ff' }}
+          >
+            {record.firstName.charAt(0) + record.lastName.charAt(0)}
+          </Avatar>
+          <span>{`${record.firstName} ${record.lastName}`}</span>
+        </Space>
+      ),
+    },
+    {
+      title: 'Date de naissance/Age',
+      dataIndex: 'birthDate',
+      key: 'birthDate',
+      render: (date: Date) => dayjs(date).format('DD/MM/YYYY'),
+    },
+    {
+      title: 'Sexe',
+      dataIndex: 'gender',
+      key: 'gender',
+      render: (gender: string) => (
+        <Tag color={gender === 'masculin' ? 'blue' : 'pink'}>
+          {gender.toUpperCase()}
+        </Tag>
+      ),
+    },
+    {
+      title: 'Grade ou niveau',
+      dataIndex: 'grade',
+      key: 'grade',
+      render: (grade: any) => grade?.name || '-',
+    },
+    {
+      title: 'Compétiteur',
+      dataIndex: 'competitor',
+      key: 'competitor',
+      render: (competitor: any) => (
+        <Tag color={competitor?.name === 'Pro' ? 'purple' : 'green'}>
+          {competitor?.name || '-'}
+        </Tag>
+      ),
+    },
+    {
+      title: 'Catégorie de poids',
+      dataIndex: 'weightCategory',
+      key: 'weightCategory',
+      render: (weightCategory: any) => weightCategory?.name || '-',
+    },
+    {
+      title: 'Palmares',
+      dataIndex: 'palmares',
+      key: 'palmares',
+      render: (palmares: string) => (
+        palmares ? (
+          <a href={palmares} target="_blank" rel="noopener noreferrer">
+            consulte
+          </a>
+        ) : '-'
+      ),
+    },
+    {
+      title: 'Documents à jour',
+      dataIndex: 'documentsUpToDate',
+      key: 'documentsUpToDate',
+      render: (upToDate: boolean) => (
+        <Tag color={upToDate ? 'green' : 'red'}>
+          {upToDate ? 'oui' : 'non'}
+        </Tag>
+      ),
+    },
+    {
+      title: 'Action',
+      key: 'action',
+      render: (_: any, record: Fighter) => (
+        <Space>
+          <Button
+            type="primary"
+            icon={<EyeOutlined />}
+            size="small"
+            onClick={() => navigate(`/evaluation/${record.id}`)}
+          >
+            évaluer
+          </Button>
+          <Button
+            icon={<EditOutlined />}
+            size="small"
+            onClick={() => handleEdit(record)}
+          >
+            Modifier
+          </Button>
+        </Space>
+      ),
+    },
+  ];
+
+  const handleAdd = () => {
+    setEditingFighter(undefined);
+    setIsModalVisible(true);
+  };
+
+  const handleEdit = (fighter: Fighter) => {
+    setEditingFighter(fighter);
+    setIsModalVisible(true);
+  };
+
+  const handleModalClose = () => {
+    setIsModalVisible(false);
+    setEditingFighter(undefined);
+  };
+
+  const handleSave = async (fighter: Fighter) => {
+    try {
+      const formData = new FormData();
+      
+      // Add all fighter data to FormData
+      Object.keys(fighter).forEach(key => {
+        if (key !== 'id' && key !== 'photoUrl' && fighter[key as keyof Fighter] !== undefined) {
+          const value = fighter[key as keyof Fighter];
+          if (value instanceof Date) {
+            formData.append(key, value.toISOString());
+          } else {
+            formData.append(key, String(value));
+          }
+        }
+      });
+
+      if (editingFighter) {
+        await fighterApi.update(editingFighter.id, formData);
+        message.success('Fighter modifié avec succès');
+      } else {
+        await fighterApi.create(formData);
+        message.success('Fighter créé avec succès');
+      }
+
+      setIsModalVisible(false);
+      setEditingFighter(undefined);
+      refetch();
+    } catch (error) {
+      message.error('Erreur lors de la sauvegarde du fighter');
+      console.error('Save error:', error);
+    }
+  };
+
+  // Paginated data
+  const startIndex = (currentPage - 1) * pageSize;
+  const endIndex = startIndex + pageSize;
+  const paginatedFighters = fighters.slice(startIndex, endIndex);
+
+  if (isLoading) {
+    return (
+      <div className="page-container" style={{ textAlign: 'center', padding: '50px' }}>
+        <Spin size="large" />
+        <p>Chargement des fighters...</p>
+      </div>
+    );
+  }
+
+  return (
+    <div className="page-container">
+      <div className="page-header">
+        <div style={{ display: 'flex', justifyContent: 'space-between', alignItems: 'center' }}>
+          <Title level={2} style={{ margin: 0 }}>Liste des candidats</Title>
+          <Button
+            type="primary"
+            icon={<PlusOutlined />}
+            onClick={handleAdd}
+          >
+            Ajouter un joueur
+          </Button>
+        </div>
+      </div>
+
+      <Table
+        columns={columns}
+        dataSource={paginatedFighters}
+        rowKey="id"
+        pagination={false}
+        scroll={{ x: 1200 }}
+      />
+
+      <div style={{ marginTop: 16, textAlign: 'right' }}>
+        <Pagination
+          current={currentPage}
+          pageSize={pageSize}
+          total={fighters.length}
+          showSizeChanger
+          showQuickJumper
+          showTotal={(total, range) =>
+            `${range[0]}-${range[1]} sur ${total} items`
+          }
+          onChange={(page, size) => {
+            setCurrentPage(page);
+            setPageSize(size || 10);
+          }}
+        />
+      </div>
+
+      <FighterModal
+        visible={isModalVisible}
+        fighter={editingFighter}
+        onSave={handleSave}
+        onCancel={handleModalClose}
+      />
+    </div>
+  );
+};
+
+export default HomePage;

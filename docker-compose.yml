@@ -1,0 +1,59 @@
+version: '3.8'
+
+services:
+  mongodb:
+    image: mongo:7
+    container_name: afc-evaluation-mongo
+    restart: always
+    ports:
+      - "27017:27017"
+    environment:
+      MONGO_INITDB_ROOT_USERNAME: admin
+      MONGO_INITDB_ROOT_PASSWORD: password
+      MONGO_INITDB_DATABASE: afc-evaluation
+    volumes:
+      - mongodb_data:/data/db
+      - ./scripts/init-mongo.js:/docker-entrypoint-initdb.d/init-mongo.js:ro
+    networks:
+      - afc-network
+
+  backend:
+    build:
+      context: ./packages/backend
+      dockerfile: Dockerfile
+    container_name: afc-evaluation-backend
+    restart: always
+    ports:
+      - "3001:3001"
+    environment:
+      - DATABASE_URI=mongodb://admin:password@mongodb:27017/afc-evaluation?authSource=admin
+      - PORT=3001
+      - NODE_ENV=development
+    depends_on:
+      - mongodb
+    volumes:
+      - ./packages/backend/uploads:/app/uploads
+    networks:
+      - afc-network
+
+  frontend:
+    build:
+      context: ./packages/frontend
+      dockerfile: Dockerfile
+    container_name: afc-evaluation-frontend
+    restart: always
+    ports:
+      - "5173:5173"
+    environment:
+      - VITE_API_URL=http://localhost:3001
+    depends_on:
+      - backend
+    networks:
+      - afc-network
+
+volumes:
+  mongodb_data:
+
+networks:
+  afc-network:
+    driver: bridge

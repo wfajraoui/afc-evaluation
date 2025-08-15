@@ -1,0 +1,9 @@
+import { Fighter } from "../entities/fighter.entity";
+import { BaseRepository } from "./base.repository";
+
+export interface FighterRepository extends BaseRepository<Fighter> {
+  findWithPopulatedFields(): Promise<Fighter[]>;
+  findByIdWithPopulatedFields(id: string): Promise<Fighter | null>;
+}
+
+export const FIGHTER_REPOSITORY = Symbol("FighterRepository");
