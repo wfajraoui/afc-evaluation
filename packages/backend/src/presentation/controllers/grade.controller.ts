@@ -6,32 +6,40 @@ import {
   Patch,
   Param,
   Delete,
-  Inject,
 } from '@nestjs/common';
-import { GradeRepository, GRADE_REPOSITORY } from '@/domain/repositories/grade.repository';
 import { CreateGradeDto } from '@/application/dtos/create-grade.dto';
 import { UpdateGradeDto } from '@/application/dtos/update-grade.dto';
+import {
+  CreateGradeUseCase,
+  GetGradesUseCase,
+  GetGradeByIdUseCase,
+  UpdateGradeUseCase,
+  DeleteGradeUseCase,
+} from '@/application/use-cases/grade';
 
 @Controller('grades')
 export class GradeController {
   constructor(
-    @Inject(GRADE_REPOSITORY)
-    private readonly gradeRepository: GradeRepository,
+    private readonly createGradeUseCase: CreateGradeUseCase,
+    private readonly getGradesUseCase: GetGradesUseCase,
+    private readonly getGradeByIdUseCase: GetGradeByIdUseCase,
+    private readonly updateGradeUseCase: UpdateGradeUseCase,
+    private readonly deleteGradeUseCase: DeleteGradeUseCase,
   ) {}
 
   @Post()
   async create(@Body() createGradeDto: CreateGradeDto) {
-    return this.gradeRepository.create(createGradeDto);
+    return this.createGradeUseCase.execute(createGradeDto);
   }
 
   @Get()
   findAll() {
-    return this.gradeRepository.findAll();
+    return this.getGradesUseCase.execute();
   }
 
   @Get(':id')
   findOne(@Param('id') id: string) {
-    return this.gradeRepository.findById(id);
+    return this.getGradeByIdUseCase.execute(id);
   }
 
   @Patch(':id')
@@ -39,11 +47,11 @@ export class GradeController {
     @Param('id') id: string,
     @Body() updateGradeDto: UpdateGradeDto,
   ) {
-    return this.gradeRepository.update(id, updateGradeDto);
+    return this.updateGradeUseCase.execute(id, updateGradeDto);
   }
 
   @Delete(':id')
   remove(@Param('id') id: string) {
-    return this.gradeRepository.delete(id);
+    return this.deleteGradeUseCase.execute(id);
   }
 }

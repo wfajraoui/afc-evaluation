@@ -6,32 +6,40 @@ import {
   Patch,
   Param,
   Delete,
-  Inject,
 } from '@nestjs/common';
-import { WeightCategoryRepository, WEIGHT_CATEGORY_REPOSITORY } from '@/domain/repositories/weight-category.repository';
 import { CreateWeightCategoryDto } from '@/application/dtos/create-weight-category.dto';
 import { UpdateWeightCategoryDto } from '@/application/dtos/update-weight-category.dto';
+import {
+  CreateWeightCategoryUseCase,
+  GetWeightCategoriesUseCase,
+  GetWeightCategoryByIdUseCase,
+  UpdateWeightCategoryUseCase,
+  DeleteWeightCategoryUseCase,
+} from '@/application/use-cases/weight-category';
 
 @Controller('weight-categories')
 export class WeightCategoryController {
   constructor(
-    @Inject(WEIGHT_CATEGORY_REPOSITORY)
-    private readonly weightCategoryRepository: WeightCategoryRepository,
+    private readonly createWeightCategoryUseCase: CreateWeightCategoryUseCase,
+    private readonly getWeightCategoriesUseCase: GetWeightCategoriesUseCase,
+    private readonly getWeightCategoryByIdUseCase: GetWeightCategoryByIdUseCase,
+    private readonly updateWeightCategoryUseCase: UpdateWeightCategoryUseCase,
+    private readonly deleteWeightCategoryUseCase: DeleteWeightCategoryUseCase,
   ) {}
 
   @Post()
   async create(@Body() createWeightCategoryDto: CreateWeightCategoryDto) {
-    return this.weightCategoryRepository.create(createWeightCategoryDto);
+    return this.createWeightCategoryUseCase.execute(createWeightCategoryDto);
   }
 
   @Get()
   findAll() {
-    return this.weightCategoryRepository.findAll();
+    return this.getWeightCategoriesUseCase.execute();
   }
 
   @Get(':id')
   findOne(@Param('id') id: string) {
-    return this.weightCategoryRepository.findById(id);
+    return this.getWeightCategoryByIdUseCase.execute(id);
   }
 
   @Patch(':id')
@@ -39,11 +47,11 @@ export class WeightCategoryController {
     @Param('id') id: string,
     @Body() updateWeightCategoryDto: UpdateWeightCategoryDto,
   ) {
-    return this.weightCategoryRepository.update(id, updateWeightCategoryDto);
+    return this.updateWeightCategoryUseCase.execute(id, updateWeightCategoryDto);
   }
 
   @Delete(':id')
   remove(@Param('id') id: string) {
-    return this.weightCategoryRepository.delete(id);
+    return this.deleteWeightCategoryUseCase.execute(id);
   }
 }

@@ -4,6 +4,13 @@ import { GradeController } from '../controllers/grade.controller';
 import { GradeSchema, GradeSchemaFactory } from '@/infrastructure/database/schemas/grade.schema';
 import { MongooseGradeRepository } from '@/infrastructure/repositories/mongoose-grade.repository';
 import { GradeRepository, GRADE_REPOSITORY } from '@/domain/repositories/grade.repository';
+import {
+  CreateGradeUseCase,
+  GetGradesUseCase,
+  GetGradeByIdUseCase,
+  UpdateGradeUseCase,
+  DeleteGradeUseCase,
+} from '@/application/use-cases/grade';
 
 @Module({
   imports: [
@@ -17,6 +24,11 @@ import { GradeRepository, GRADE_REPOSITORY } from '@/domain/repositories/grade.r
       provide: GRADE_REPOSITORY,
       useClass: MongooseGradeRepository,
     },
+    CreateGradeUseCase,
+    GetGradesUseCase,
+    GetGradeByIdUseCase,
+    UpdateGradeUseCase,
+    DeleteGradeUseCase,
   ],
   exports: [GRADE_REPOSITORY],
 })

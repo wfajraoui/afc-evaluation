@@ -8,24 +8,29 @@ import {
   Delete,
   UseInterceptors,
   UploadedFile,
-  Inject,
 } from "@nestjs/common";
 import { FileInterceptor } from "@nestjs/platform-express";
 import { diskStorage } from "multer";
 import { extname } from "path";
 import { v4 as uuidv4 } from "uuid";
-import {
-  FIGHTER_REPOSITORY,
-  FighterRepository,
-} from "@/domain/repositories/fighter.repository";
 import { CreateFighterDto } from "@/application/dtos/create-fighter.dto";
 import { UpdateFighterDto } from "@/application/dtos/update-fighter.dto";
+import {
+  CreateFighterUseCase,
+  GetFightersUseCase,
+  GetFighterByIdUseCase,
+  UpdateFighterUseCase,
+  DeleteFighterUseCase,
+} from "@/application/use-cases/fighter";
 
 @Controller("fighters")
 export class FighterController {
   constructor(
-    @Inject(FIGHTER_REPOSITORY)
-    private readonly fighterRepository: FighterRepository,
+    private readonly createFighterUseCase: CreateFighterUseCase,
+    private readonly getFightersUseCase: GetFightersUseCase,
+    private readonly getFighterByIdUseCase: GetFighterByIdUseCase,
+    private readonly updateFighterUseCase: UpdateFighterUseCase,
+    private readonly deleteFighterUseCase: DeleteFighterUseCase,
   ) {}
 
   @Post()
@@ -45,22 +50,17 @@ export class FighterController {
     @UploadedFile() file?: Express.Multer.File,
   ) {
     const photoUrl = file ? `/uploads/fighters/${file.filename}` : undefined;
-    return this.fighterRepository.create({
-      ...createFighterDto,
-      birthDate: new Date(createFighterDto.birthDate),
-      photoUrl,
-      documentsUpToDate: createFighterDto.documentsUpToDate || false,
-    });
+    return this.createFighterUseCase.execute(createFighterDto, photoUrl);
   }
 
   @Get()
   findAll() {
-    return this.fighterRepository.findAll();
+    return this.getFightersUseCase.execute();
   }
 
   @Get(":id")
   findOne(@Param("id") id: string) {
-    return this.fighterRepository.findById(id);
+    return this.getFighterByIdUseCase.execute(id);
   }
 
   @Patch(":id")
@@ -81,21 +81,11 @@ export class FighterController {
     @UploadedFile() file?: Express.Multer.File,
   ) {
     const photoUrl = file ? `/uploads/fighters/${file.filename}` : undefined;
-    const updateData: any = { ...updateFighterDto };
-
-    if (updateFighterDto.birthDate) {
-      updateData.birthDate = new Date(updateFighterDto.birthDate);
-    }
-
-    if (photoUrl) {
-      updateData.photoUrl = photoUrl;
-    }
-
-    return this.fighterRepository.update(id, updateData);
+    return this.updateFighterUseCase.execute(id, updateFighterDto, photoUrl);
   }
 
   @Delete(":id")
   remove(@Param("id") id: string) {
-    return this.fighterRepository.delete(id);
+    return this.deleteFighterUseCase.execute(id);
   }
 }

@@ -6,46 +6,56 @@ import {
   Patch,
   Param,
   Delete,
-  Inject,
 } from '@nestjs/common';
-import { EvaluationRepository, EVALUATION_REPOSITORY } from '@/domain/repositories/evaluation.repository';
 import { CreateEvaluationDto } from '@/application/dtos/create-evaluation.dto';
 import { UpdateEvaluationDto } from '@/application/dtos/update-evaluation.dto';
+import {
+  CreateEvaluationUseCase,
+  GetEvaluationsUseCase,
+  GetEvaluationByIdUseCase,
+  GetEvaluationsByFighterUseCase,
+  UpdateEvaluationUseCase,
+  DeleteEvaluationUseCase,
+} from '@/application/use-cases/evaluation';
 
 @Controller('evaluations')
 export class EvaluationController {
   constructor(
-    @Inject(EVALUATION_REPOSITORY)
-    private readonly evaluationRepository: EvaluationRepository,
+    private readonly createEvaluationUseCase: CreateEvaluationUseCase,
+    private readonly getEvaluationsUseCase: GetEvaluationsUseCase,
+    private readonly getEvaluationByIdUseCase: GetEvaluationByIdUseCase,
+    private readonly getEvaluationsByFighterUseCase: GetEvaluationsByFighterUseCase,
+    private readonly updateEvaluationUseCase: UpdateEvaluationUseCase,
+    private readonly deleteEvaluationUseCase: DeleteEvaluationUseCase,
   ) {}
 
   @Post()
   create(@Body() createEvaluationDto: CreateEvaluationDto) {
-    return this.evaluationRepository.create(createEvaluationDto);
+    return this.createEvaluationUseCase.execute(createEvaluationDto);
   }
 
   @Get()
   findAll() {
-    return this.evaluationRepository.findAll();
+    return this.getEvaluationsUseCase.execute();
   }
 
   @Get(':id')
   findOne(@Param('id') id: string) {
-    return this.evaluationRepository.findById(id);
+    return this.getEvaluationByIdUseCase.execute(id);
   }
 
   @Get('fighter/:fighterId')
   findByFighter(@Param('fighterId') fighterId: string) {
-    return this.evaluationRepository.findByFighterId(fighterId);
+    return this.getEvaluationsByFighterUseCase.execute(fighterId);
   }
 
   @Patch(':id')
   update(@Param('id') id: string, @Body() updateEvaluationDto: UpdateEvaluationDto) {
-    return this.evaluationRepository.update(id, updateEvaluationDto);
+    return this.updateEvaluationUseCase.execute(id, updateEvaluationDto);
   }
 
   @Delete(':id')
   remove(@Param('id') id: string) {
-    return this.evaluationRepository.delete(id);
+    return this.deleteEvaluationUseCase.execute(id);
   }
 }

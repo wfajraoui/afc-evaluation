@@ -7,6 +7,13 @@ import {
   FighterSchema,
   FighterSchemaFactory,
 } from "@/infrastructure/database/schemas/fighter.schema";
+import {
+  CreateFighterUseCase,
+  GetFightersUseCase,
+  GetFighterByIdUseCase,
+  UpdateFighterUseCase,
+  DeleteFighterUseCase,
+} from "@/application/use-cases/fighter";
 
 @Module({
   imports: [
@@ -20,6 +27,11 @@ import {
       provide: FIGHTER_REPOSITORY,
       useClass: MongooseFighterRepository,
     },
+    CreateFighterUseCase,
+    GetFightersUseCase,
+    GetFighterByIdUseCase,
+    UpdateFighterUseCase,
+    DeleteFighterUseCase,
   ],
   exports: [FIGHTER_REPOSITORY],
 })

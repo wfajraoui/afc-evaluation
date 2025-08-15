@@ -4,6 +4,13 @@ import { CompetitorController } from '../controllers/competitor.controller';
 import { CompetitorSchema, CompetitorSchemaFactory } from '@/infrastructure/database/schemas/competitor.schema';
 import { MongooseCompetitorRepository } from '@/infrastructure/repositories/mongoose-competitor.repository';
 import { CompetitorRepository, COMPETITOR_REPOSITORY } from '@/domain/repositories/competitor.repository';
+import {
+  CreateCompetitorUseCase,
+  GetCompetitorsUseCase,
+  GetCompetitorByIdUseCase,
+  UpdateCompetitorUseCase,
+  DeleteCompetitorUseCase,
+} from '@/application/use-cases/competitor';
 
 @Module({
   imports: [
@@ -17,6 +24,11 @@ import { CompetitorRepository, COMPETITOR_REPOSITORY } from '@/domain/repositori
       provide: COMPETITOR_REPOSITORY,
       useClass: MongooseCompetitorRepository,
     },
+    CreateCompetitorUseCase,
+    GetCompetitorsUseCase,
+    GetCompetitorByIdUseCase,
+    UpdateCompetitorUseCase,
+    DeleteCompetitorUseCase,
   ],
   exports: [COMPETITOR_REPOSITORY],
 })
