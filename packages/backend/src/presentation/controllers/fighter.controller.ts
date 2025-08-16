@@ -10,7 +10,9 @@ import {
   UploadedFile,
   Inject,
   Query,
+  Req,
 } from "@nestjs/common";
+import { Request } from 'express';
 import { FileInterceptor } from "@nestjs/platform-express";
 import { diskStorage } from "multer";
 import { extname } from "path";
@@ -26,6 +28,7 @@ import {
   DeleteFighterUseCase,
 } from "@/application/use-cases/fighter";
 import { SearchFightersUseCase } from "@/application/use-cases/fighter/search-fighters.use-case";
+import { buildFileUrl } from "@/common/utils/url.utils";
 
 @Controller("fighters")
 export class FighterController {
@@ -48,9 +51,11 @@ export class FighterController {
   )
   async create(
     @Body() createFighterDto: CreateFighterDto,
+    @Req() req: Request,
     @UploadedFile() file?: Express.Multer.File,
   ) {
-    const photoUrl = file ? `/uploads/fighters/${file.filename}` : undefined;
+    const baseUrl = `${req.protocol}://${req.get('host')}`;
+    const photoUrl = file ? buildFileUrl(`/uploads/fighters/${file.filename}`, baseUrl) : undefined;
     const createFighterUseCase = new CreateFighterUseCase(this.fighterRepository);
     return createFighterUseCase.execute(createFighterDto, photoUrl);
   }
@@ -86,9 +91,11 @@ export class FighterController {
   async update(
     @Param("id") id: string,
     @Body() updateFighterDto: UpdateFighterDto,
+    @Req() req: Request,
     @UploadedFile() file?: Express.Multer.File,
   ) {
-    const photoUrl = file ? `/uploads/fighters/${file.filename}` : undefined;
+    const baseUrl = `${req.protocol}://${req.get('host')}`;
+    const photoUrl = file ? buildFileUrl(`/uploads/fighters/${file.filename}`, baseUrl) : undefined;
     const updateFighterUseCase = new UpdateFighterUseCase(this.fighterRepository);
     return updateFighterUseCase.execute(id, updateFighterDto, photoUrl);
   }

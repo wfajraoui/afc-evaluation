@@ -1,19 +1,30 @@
 import { Injectable } from "@nestjs/common";
 import { InjectModel } from "@nestjs/mongoose";
-import { Model, Document } from "mongoose";
+import { Model } from "mongoose";
 import { FighterRepository } from "@/domain/repositories/fighter.repository";
 import { Fighter } from "@/domain/entities/fighter.entity";
 import {
   FighterSchema,
   FighterDocument,
 } from "../database/schemas/fighter.schema";
+import { GradeDocument, GradeSchema } from "../database/schemas/grade.schema";
+import {
+  CompetitorDocument,
+  CompetitorSchema,
+} from "../database/schemas/competitor.schema";
+import {
+  WeightCategoryDocument,
+  WeightCategorySchema,
+} from "../database/schemas/weight-category.schema";
 
-// Interface for populated reference fields
-interface PopulatedReference extends Document {
-  _id: any;
-  name: string;
-  createdAt: Date;
-  updatedAt: Date;
+interface PopulatedFighterDocument
+  extends Omit<
+    FighterDocument,
+    "gradeId" | "competitorId" | "weightCategoryId"
+  > {
+  gradeId: GradeDocument;
+  competitorId: CompetitorDocument;
+  weightCategoryId: WeightCategoryDocument;
 }
 
 @Injectable()
@@ -25,37 +36,39 @@ export class MongooseFighterRepository implements FighterRepository {
 
   async findAll(): Promise<Fighter[]> {
     const fighters = await this.fighterModel
-      .find()
+      .find<PopulatedFighterDocument>()
       .populate("gradeId")
       .populate("competitorId")
       .populate("weightCategoryId")
       .exec();
-    return fighters.map(this.toEntity);
+    return fighters.map((fighter) => this.toEntity(fighter));
   }
 
   async findWithPopulatedFields(): Promise<Fighter[]> {
     const fighters = await this.fighterModel
-      .find()
+      .find<PopulatedFighterDocument>()
       .populate("gradeId")
       .populate("competitorId")
       .populate("weightCategoryId")
       .exec();
-    return fighters.map(this.toEntity);
+    return fighters.map((fighter) => this.toEntity(fighter));
   }
 
   async findById(id: string): Promise<Fighter | null> {
     const fighter = await this.fighterModel
-      .findById(id)
+      .findById<PopulatedFighterDocument>(id)
       .populate("gradeId")
       .populate("competitorId")
       .populate("weightCategoryId")
       .exec();
-    return fighter ? this.toEntity(fighter) : null;
+    return fighter
+      ? this.toEntity(fighter as unknown as PopulatedFighterDocument)
+      : null;
   }
 
   async findByIdWithPopulatedFields(id: string): Promise<Fighter | null> {
     const fighter = await this.fighterModel
-      .findById(id)
+      .findById<PopulatedFighterDocument>(id)
       .populate("gradeId")
       .populate("competitorId")
       .populate("weightCategoryId")
@@ -67,7 +80,7 @@ export class MongooseFighterRepository implements FighterRepository {
     const created = new this.fighterModel(entity);
     const saved = await created.save();
     const populated = await this.fighterModel
-      .findById(saved._id)
+      .findById<PopulatedFighterDocument>(saved._id)
       .populate("gradeId")
       .populate("competitorId")
       .populate("weightCategoryId")
@@ -77,17 +90,19 @@ export class MongooseFighterRepository implements FighterRepository {
       throw new Error("Failed to retrieve created fighter");
     }
 
-    return this.toEntity(populated);
+    return this.toEntity(populated as unknown as PopulatedFighterDocument);
   }
 
   async update(id: string, entity: Partial<Fighter>): Promise<Fighter | null> {
     const updated = await this.fighterModel
-      .findByIdAndUpdate(id, entity, { new: true })
+      .findByIdAndUpdate<PopulatedFighterDocument>(id, entity, { new: true })
       .populate("gradeId")
       .populate("competitorId")
       .populate("weightCategoryId")
       .exec();
-    return updated ? this.toEntity(updated) : null;
+    return updated
+      ? this.toEntity(updated as unknown as PopulatedFighterDocument)
+      : null;
   }
 
   async delete(id: string): Promise<boolean> {
@@ -98,91 +113,67 @@ export class MongooseFighterRepository implements FighterRepository {
   async search(keyword: string): Promise<Fighter[]> {
     const searchRegex = new RegExp(keyword, "i"); // Case-insensitive search
 
-    const fighters = await this.fighterModel.aggregate([
-      {
-        $lookup: {
-          from: "gradeschemas",
-          localField: "gradeId",
-          foreignField: "_id",
-          as: "grade",
+    const fighters =
+      await this.fighterModel.aggregate<PopulatedFighterDocument>([
+        {
+          $lookup: {
+            from: "gradeschemas",
+            localField: "gradeId",
+            foreignField: "_id",
+            as: "grade",
+          },
         },
-      },
-      {
-        $lookup: {
-          from: "competitorschemas",
-          localField: "competitorId",
-          foreignField: "_id",
-          as: "competitor",
+        {
+          $lookup: {
+            from: "competitorschemas",
+            localField: "competitorId",
+            foreignField: "_id",
+            as: "competitor",
+          },
         },
-      },
-      {
-        $lookup: {
-          from: "weightcategoryschemas",
-          localField: "weightCategoryId",
-          foreignField: "_id",
-          as: "weightCategory",
+        {
+          $lookup: {
+            from: "weightcategoryschemas",
+            localField: "weightCategoryId",
+            foreignField: "_id",
+            as: "weightCategory",
+          },
         },
-      },
-      {
-        $match: {
-          $or: [
-            { firstName: searchRegex },
-            { lastName: searchRegex },
-            { palmares: searchRegex },
-            { "grade.name": searchRegex },
-            { "competitor.name": searchRegex },
-            { "weightCategory.name": searchRegex },
-          ],
+        {
+          $match: {
+            $or: [
+              { firstName: searchRegex },
+              { lastName: searchRegex },
+              { palmares: searchRegex },
+              { "grade.name": searchRegex },
+              { "competitor.name": searchRegex },
+              { "weightCategory.name": searchRegex },
+            ],
+          },
         },
-      },
-      {
-        $addFields: {
-          gradeId: { $arrayElemAt: ["$grade", 0] },
-          competitorId: { $arrayElemAt: ["$competitor", 0] },
-          weightCategoryId: { $arrayElemAt: ["$weightCategory", 0] },
+        {
+          $addFields: {
+            gradeId: { $arrayElemAt: ["$grade", 0] },
+            competitorId: { $arrayElemAt: ["$competitor", 0] },
+            weightCategoryId: { $arrayElemAt: ["$weightCategory", 0] },
+          },
         },
-      },
-      {
-        $project: {
-          grade: 0,
-          competitor: 0,
-          weightCategory: 0,
+        {
+          $project: {
+            grade: 0,
+            competitor: 0,
+            weightCategory: 0,
+          },
         },
-      },
-    ]);
+      ]);
 
-    const docs = fighters.map((fighter) => new this.fighterModel(fighter));
-    return docs.map(this.toEntity.bind(this));
+    // Convert aggregation results to entities directly
+    return fighters.map((fighter) =>
+      this.toEntity(fighter as unknown as PopulatedFighterDocument),
+    );
   }
 
-  private toEntity(doc: FighterDocument): Fighter {
-    const isGradePopulated =
-      doc.gradeId && typeof doc.gradeId === "object" && "name" in doc.gradeId;
-    const isCompetitorPopulated =
-      doc.competitorId &&
-      typeof doc.competitorId === "object" &&
-      "name" in doc.competitorId;
-    const isWeightCategoryPopulated =
-      doc.weightCategoryId &&
-      typeof doc.weightCategoryId === "object" &&
-      "name" in doc.weightCategoryId;
-
-    if (
-      !isGradePopulated ||
-      !isCompetitorPopulated ||
-      !isWeightCategoryPopulated
-    ) {
-      throw new Error(
-        "Fighter must be populated with grade, competitor, and weightCategory data",
-      );
-    }
-
-    // Type assertions for populated references (using unknown first for safety)
-    const gradeRef = doc.gradeId as unknown as PopulatedReference;
-    const competitorRef = doc.competitorId as unknown as PopulatedReference;
-    const weightCategoryRef =
-      doc.weightCategoryId as unknown as PopulatedReference;
-
+  private toEntity(doc: PopulatedFighterDocument): Fighter {
     const fighterData: Fighter = {
       id: doc._id.toString(),
       firstName: doc.firstName,
@@ -195,22 +186,22 @@ export class MongooseFighterRepository implements FighterRepository {
       createdAt: doc.createdAt,
       updatedAt: doc.updatedAt,
       grade: {
-        id: gradeRef._id.toString(),
-        name: gradeRef.name,
-        createdAt: gradeRef.createdAt,
-        updatedAt: gradeRef.updatedAt,
+        id: doc.gradeId._id.toString(),
+        name: doc.gradeId.name,
+        createdAt: doc.gradeId.createdAt,
+        updatedAt: doc.gradeId.updatedAt,
       },
       competitor: {
-        id: competitorRef._id.toString(),
-        name: competitorRef.name,
-        createdAt: competitorRef.createdAt,
-        updatedAt: competitorRef.updatedAt,
+        id: doc.competitorId._id.toString(),
+        name: doc.competitorId.name,
+        createdAt: doc.competitorId.createdAt,
+        updatedAt: doc.competitorId.updatedAt,
       },
       weightCategory: {
-        id: weightCategoryRef._id.toString(),
-        name: weightCategoryRef.name,
-        createdAt: weightCategoryRef.createdAt,
-        updatedAt: weightCategoryRef.updatedAt,
+        id: doc.weightCategoryId._id.toString(),
+        name: doc.weightCategoryId.name,
+        createdAt: doc.weightCategoryId.createdAt,
+        updatedAt: doc.weightCategoryId.updatedAt,
       },
     };
 
