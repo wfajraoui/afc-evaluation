@@ -72,11 +72,11 @@ export class MongooseFighterRepository implements FighterRepository {
       .populate("competitorId")
       .populate("weightCategoryId")
       .exec();
-    
+
     if (!populated) {
       throw new Error("Failed to retrieve created fighter");
     }
-    
+
     return this.toEntity(populated);
   }
 
@@ -96,7 +96,6 @@ export class MongooseFighterRepository implements FighterRepository {
   }
 
   private toEntity(doc: FighterDocument): Fighter {
-    // Check if documents are populated
     const isGradePopulated =
       doc.gradeId && typeof doc.gradeId === "object" && "name" in doc.gradeId;
     const isCompetitorPopulated =

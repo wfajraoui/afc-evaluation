@@ -67,6 +67,9 @@ const FighterModal: React.FC<FighterModalProps> = ({
         form.setFieldsValue({
           ...fighter,
           birthDate: dayjs(fighter.birthDate),
+          gradeId: fighter.grade?.id,
+          competitorId: fighter.competitor?.id,
+          weightCategoryId: fighter.weightCategory?.id,
         });
         setPhotoPreview(fighter.photoUrl);
         setAvatarInitial(fighter.firstName?.charAt(0) || 'P');

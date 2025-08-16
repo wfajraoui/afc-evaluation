@@ -174,6 +174,20 @@ const HomePage = () => {
         }
       });
 
+      // Handle photo upload if it's a base64 data URL
+      if (fighter.photoUrl && fighter.photoUrl.startsWith('data:')) {
+        const base64Data = fighter.photoUrl.split(',')[1];
+        const mimeType = fighter.photoUrl.split(';')[0].split(':')[1];
+        const byteCharacters = atob(base64Data);
+        const byteNumbers = new Array(byteCharacters.length);
+        for (let i = 0; i < byteCharacters.length; i++) {
+          byteNumbers[i] = byteCharacters.charCodeAt(i);
+        }
+        const byteArray = new Uint8Array(byteNumbers);
+        const file = new File([byteArray], `photo.${mimeType.split('/')[1]}`, { type: mimeType });
+        formData.append('photo', file);
+      }
+
       if (editingFighter) {
         await fighterApi.update(editingFighter.id, formData);
         message.success('Fighter modifié avec succès');

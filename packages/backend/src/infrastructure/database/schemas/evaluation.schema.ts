@@ -1,8 +1,6 @@
-import { Prop, Schema, SchemaFactory } from '@nestjs/mongoose';
-import { Document, Types } from 'mongoose';
-import { SkillStatus } from '@/domain/entities/evaluation.entity';
-
-export type EvaluationDocument = EvaluationSchema & Document;
+import { Prop, Schema, SchemaFactory } from "@nestjs/mongoose";
+import { Document, Types } from "mongoose";
+import { SkillStatus } from "@/domain/entities/evaluation.entity";
 
 @Schema({ _id: false })
 class SkillEvaluation {
@@ -17,25 +15,25 @@ const SkillEvaluationSchema = SchemaFactory.createForClass(SkillEvaluation);
 
 @Schema({ _id: false })
 class TechnicalSkills {
-  @Prop({ type: SkillEvaluationSchema, required: false })
+  @Prop(SkillEvaluationSchema)
   boxing?: SkillEvaluation;
 
-  @Prop({ type: SkillEvaluationSchema, required: false })
+  @Prop(SkillEvaluationSchema)
   kickboxing?: SkillEvaluation;
 
-  @Prop({ type: SkillEvaluationSchema, required: false })
+  @Prop(SkillEvaluationSchema)
   clinch?: SkillEvaluation;
 
-  @Prop({ type: SkillEvaluationSchema, required: false })
+  @Prop(SkillEvaluationSchema)
   wrestling?: SkillEvaluation;
 
-  @Prop({ type: SkillEvaluationSchema, required: false })
+  @Prop(SkillEvaluationSchema)
   grappling?: SkillEvaluation;
 
-  @Prop({ type: SkillEvaluationSchema, required: false })
+  @Prop(SkillEvaluationSchema)
   jiujitsu?: SkillEvaluation;
 
-  @Prop({ type: SkillEvaluationSchema, required: false })
+  @Prop(SkillEvaluationSchema)
   technicalGlobal?: SkillEvaluation;
 }
 
@@ -43,22 +41,22 @@ const TechnicalSkillsSchema = SchemaFactory.createForClass(TechnicalSkills);
 
 @Schema({ _id: false })
 class PhysicalSkills {
-  @Prop({ type: SkillEvaluationSchema, required: false })
+  @Prop(SkillEvaluationSchema)
   strength?: SkillEvaluation;
 
-  @Prop({ type: SkillEvaluationSchema, required: false })
+  @Prop(SkillEvaluationSchema)
   endurance?: SkillEvaluation;
 
-  @Prop({ type: SkillEvaluationSchema, required: false })
+  @Prop(SkillEvaluationSchema)
   speedExplosiveness?: SkillEvaluation;
 
-  @Prop({ type: SkillEvaluationSchema, required: false })
+  @Prop(SkillEvaluationSchema)
   mobilityAgility?: SkillEvaluation;
 
-  @Prop({ type: SkillEvaluationSchema, required: false })
+  @Prop(SkillEvaluationSchema)
   recoveryResilience?: SkillEvaluation;
 
-  @Prop({ type: SkillEvaluationSchema, required: false })
+  @Prop(SkillEvaluationSchema)
   physicalGlobal?: SkillEvaluation;
 }
 
@@ -88,7 +86,9 @@ class MentalBehavioralSkills {
   psychologicalGlobal?: SkillEvaluation;
 }
 
-const MentalBehavioralSkillsSchema = SchemaFactory.createForClass(MentalBehavioralSkills);
+const MentalBehavioralSkillsSchema = SchemaFactory.createForClass(
+  MentalBehavioralSkills,
+);
 
 @Schema({ _id: false })
 class StrategicSkills {
@@ -126,7 +126,7 @@ const WeightRegularitySchema = SchemaFactory.createForClass(WeightRegularity);
 
 @Schema({ timestamps: true })
 export class EvaluationSchema {
-  @Prop({ required: true, type: Types.ObjectId, ref: 'FighterSchema' })
+  @Prop({ required: true, type: Types.ObjectId, ref: "FighterSchema" })
   fighterId: Types.ObjectId;
 
   @Prop({ type: TechnicalSkillsSchema, required: false })
@@ -151,4 +151,7 @@ export class EvaluationSchema {
   updatedAt: Date;
 }
 
-export const EvaluationSchemaFactory = SchemaFactory.createForClass(EvaluationSchema);
+export const EvaluationSchemaFactory =
+  SchemaFactory.createForClass(EvaluationSchema);
+
+export type EvaluationDocument = EvaluationSchema & Document;
