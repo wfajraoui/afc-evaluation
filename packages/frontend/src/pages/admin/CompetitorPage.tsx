@@ -13,7 +13,7 @@ import {
   Spin,
 } from 'antd';
 import { PlusOutlined, EditOutlined, DeleteOutlined } from '@ant-design/icons';
-import { Competitor } from '@/types';
+import { Competitor } from '@afc-evaluation/shared';
 import { competitorApi } from '@/services/api';
 
 const { Title } = Typography;

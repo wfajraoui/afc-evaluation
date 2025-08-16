@@ -1,5 +1,5 @@
 import axios from 'axios';
-import { Fighter, Grade, Competitor, WeightCategory, Evaluation } from '@/types';
+import { Fighter, Grade, Competitor, WeightCategory, Evaluation } from '@afc-evaluation/shared';
 
 // Use environment variable for API URL, fallback to development proxy
 const API_BASE_URL = import.meta.env.VITE_API_URL || '/api/v1';

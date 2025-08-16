@@ -13,7 +13,7 @@ import {
   Spin,
 } from 'antd';
 import { UploadOutlined } from '@ant-design/icons';
-import { Fighter, Gender } from '@/types';
+import { Fighter, Gender } from '@afc-evaluation/shared';
 import { gradeApi, competitorApi, weightCategoryApi } from '@/services/api';
 import dayjs from 'dayjs';
 

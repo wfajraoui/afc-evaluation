@@ -18,7 +18,7 @@ import {
   Spin,
 } from 'antd';
 import { ArrowLeftOutlined } from '@ant-design/icons';
-import {  SkillStatus, Evaluation } from '@/types';
+import {  SkillStatus, Evaluation } from '@afc-evaluation/shared';
 import { fighterApi, evaluationApi } from '@/services/api';
 
 const { Title, Text } = Typography;

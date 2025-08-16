@@ -1,4 +1,6 @@
-export class Grade {
+import { Grade as IGrade } from '@afc-evaluation/shared';
+
+export class Grade implements IGrade {
   id: string;
   name: string;
   createdAt: Date;

@@ -13,7 +13,7 @@ import {
   Spin,
 } from 'antd';
 import { PlusOutlined, EditOutlined, DeleteOutlined } from '@ant-design/icons';
-import { Grade } from '@/types';
+import { Grade } from '@afc-evaluation/shared';
 import { gradeApi } from '@/services/api';
 
 const { Title } = Typography;

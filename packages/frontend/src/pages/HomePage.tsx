@@ -13,7 +13,7 @@ import {
   Spin,
 } from 'antd';
 import { PlusOutlined, EyeOutlined, EditOutlined } from '@ant-design/icons';
-import { Fighter } from '@/types';
+import { Fighter } from '@afc-evaluation/shared';
 import FighterModal from '@/components/FighterModal';
 import { fighterApi } from '@/services/api';
 import dayjs from 'dayjs';

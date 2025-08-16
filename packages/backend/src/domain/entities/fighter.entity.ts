@@ -1,13 +1,8 @@
-import { Grade } from './grade.entity';
-import { Competitor } from './competitor.entity';
-import { WeightCategory } from './weight-category.entity';
+import { Fighter as IFighter, Gender } from '@afc-evaluation/shared';
 
-export enum Gender {
-  MALE = 'masculin',
-  FEMALE = 'féminin',
-}
+export { Gender };
 
-export class Fighter {
+export class Fighter implements IFighter {
   id: string;
   firstName: string;
   lastName: string;
@@ -18,9 +13,9 @@ export class Fighter {
   documentsUpToDate: boolean;
   createdAt: Date;
   updatedAt: Date;
-  grade: Grade;
-  competitor: Competitor;
-  weightCategory: WeightCategory;
+  grade: IFighter['grade'];
+  competitor: IFighter['competitor'];
+  weightCategory: IFighter['weightCategory'];
 
   constructor(partial: Partial<Fighter>) {
     Object.assign(this, partial);

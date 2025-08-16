@@ -1,4 +1,6 @@
-export class Competitor {
+import { Competitor as ICompetitor } from '@afc-evaluation/shared';
+
+export class Competitor implements ICompetitor {
   id: string;
   name: string;
   createdAt: Date;

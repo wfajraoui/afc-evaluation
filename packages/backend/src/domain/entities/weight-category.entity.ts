@@ -1,4 +1,6 @@
-export class WeightCategory {
+import { WeightCategory as IWeightCategory } from '@afc-evaluation/shared';
+
+export class WeightCategory implements IWeightCategory {
   id: string;
   name: string;
   createdAt: Date;

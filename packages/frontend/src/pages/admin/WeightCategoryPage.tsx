@@ -13,7 +13,7 @@ import {
   Spin,
 } from 'antd';
 import { PlusOutlined, EditOutlined, DeleteOutlined } from '@ant-design/icons';
-import { WeightCategory } from '@/types';
+import { WeightCategory } from '@afc-evaluation/shared';
 import { weightCategoryApi } from '@/services/api';
 
 const { Title } = Typography;
