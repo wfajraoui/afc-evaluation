@@ -81,15 +81,48 @@ const EvaluationPage = () => {
     }
   }, [evaluation, form]);
 
+  const cleanFormData = (data: any): any => {
+    if (data === null || data === undefined) {
+      return undefined;
+    }
+    
+    if (typeof data !== 'object' || data instanceof Date) {
+      return data;
+    }
+    
+    if (Array.isArray(data)) {
+      const cleaned = data.map(cleanFormData).filter(item => item !== undefined);
+      return cleaned.length > 0 ? cleaned : undefined;
+    }
+    
+    const cleaned: any = {};
+    let hasValidFields = false;
+    
+    for (const [key, value] of Object.entries(data)) {
+      const cleanedValue = cleanFormData(value);
+      if (cleanedValue !== undefined) {
+        cleaned[key] = cleanedValue;
+        hasValidFields = true;
+      }
+    }
+    
+    return hasValidFields ? cleaned : undefined;
+  };
+
   const handleSubmit = async () => {
     try {
       const values = await form.validateFields();
+      console.log('Raw form values:', values);
+      const cleanedValues = cleanFormData(values);
+      console.log('Cleaned values:', cleanedValues);
       const evaluationData = {
         fighterId: fighterId!,
-        ...values,
+        ...cleanedValues,
       };
+      console.log('Final evaluation data:', evaluationData);
       await saveEvaluationMutation.mutateAsync(evaluationData);
     } catch (error) {
+      console.error('Form submission error:', error);
       message.error('Veuillez remplir tous les champs obligatoires');
     }
   };

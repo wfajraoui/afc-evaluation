@@ -4,116 +4,122 @@ import { SkillStatus } from '@/domain/entities/evaluation.entity';
 
 export type EvaluationDocument = EvaluationSchema & Document;
 
+@Schema({ _id: false })
 class SkillEvaluation {
   @Prop({ required: true, enum: SkillStatus })
   status: SkillStatus;
 
-  @Prop({ default: '' })
-  improvementArea: string;
+  @Prop({ required: false })
+  improvementArea?: string;
 }
 
 const SkillEvaluationSchema = SchemaFactory.createForClass(SkillEvaluation);
 
+@Schema({ _id: false })
 class TechnicalSkills {
-  @Prop({ type: SkillEvaluationSchema, required: true })
-  boxing: SkillEvaluation;
+  @Prop({ type: SkillEvaluationSchema, required: false })
+  boxing?: SkillEvaluation;
 
-  @Prop({ type: SkillEvaluationSchema, required: true })
-  kickboxing: SkillEvaluation;
+  @Prop({ type: SkillEvaluationSchema, required: false })
+  kickboxing?: SkillEvaluation;
 
-  @Prop({ type: SkillEvaluationSchema, required: true })
-  clinch: SkillEvaluation;
+  @Prop({ type: SkillEvaluationSchema, required: false })
+  clinch?: SkillEvaluation;
 
-  @Prop({ type: SkillEvaluationSchema, required: true })
-  wrestling: SkillEvaluation;
+  @Prop({ type: SkillEvaluationSchema, required: false })
+  wrestling?: SkillEvaluation;
 
-  @Prop({ type: SkillEvaluationSchema, required: true })
-  grappling: SkillEvaluation;
+  @Prop({ type: SkillEvaluationSchema, required: false })
+  grappling?: SkillEvaluation;
 
-  @Prop({ type: SkillEvaluationSchema, required: true })
-  jiujitsu: SkillEvaluation;
+  @Prop({ type: SkillEvaluationSchema, required: false })
+  jiujitsu?: SkillEvaluation;
 
-  @Prop({ type: SkillEvaluationSchema, required: true })
-  technicalGlobal: SkillEvaluation;
+  @Prop({ type: SkillEvaluationSchema, required: false })
+  technicalGlobal?: SkillEvaluation;
 }
 
 const TechnicalSkillsSchema = SchemaFactory.createForClass(TechnicalSkills);
 
+@Schema({ _id: false })
 class PhysicalSkills {
-  @Prop({ type: SkillEvaluationSchema, required: true })
-  strength: SkillEvaluation;
+  @Prop({ type: SkillEvaluationSchema, required: false })
+  strength?: SkillEvaluation;
 
-  @Prop({ type: SkillEvaluationSchema, required: true })
-  endurance: SkillEvaluation;
+  @Prop({ type: SkillEvaluationSchema, required: false })
+  endurance?: SkillEvaluation;
 
-  @Prop({ type: SkillEvaluationSchema, required: true })
-  speedExplosiveness: SkillEvaluation;
+  @Prop({ type: SkillEvaluationSchema, required: false })
+  speedExplosiveness?: SkillEvaluation;
 
-  @Prop({ type: SkillEvaluationSchema, required: true })
-  mobilityAgility: SkillEvaluation;
+  @Prop({ type: SkillEvaluationSchema, required: false })
+  mobilityAgility?: SkillEvaluation;
 
-  @Prop({ type: SkillEvaluationSchema, required: true })
-  recoveryResilience: SkillEvaluation;
+  @Prop({ type: SkillEvaluationSchema, required: false })
+  recoveryResilience?: SkillEvaluation;
 
-  @Prop({ type: SkillEvaluationSchema, required: true })
-  physicalGlobal: SkillEvaluation;
+  @Prop({ type: SkillEvaluationSchema, required: false })
+  physicalGlobal?: SkillEvaluation;
 }
 
 const PhysicalSkillsSchema = SchemaFactory.createForClass(PhysicalSkills);
 
+@Schema({ _id: false })
 class MentalBehavioralSkills {
-  @Prop({ type: SkillEvaluationSchema, required: true })
-  stressManagement: SkillEvaluation;
+  @Prop({ type: SkillEvaluationSchema, required: false })
+  stressManagement?: SkillEvaluation;
 
-  @Prop({ type: SkillEvaluationSchema, required: true })
-  motivationDetermination: SkillEvaluation;
+  @Prop({ type: SkillEvaluationSchema, required: false })
+  motivationDetermination?: SkillEvaluation;
 
-  @Prop({ type: SkillEvaluationSchema, required: true })
-  concentrationFocus: SkillEvaluation;
+  @Prop({ type: SkillEvaluationSchema, required: false })
+  concentrationFocus?: SkillEvaluation;
 
-  @Prop({ type: SkillEvaluationSchema, required: true })
-  reactivityAdaptability: SkillEvaluation;
+  @Prop({ type: SkillEvaluationSchema, required: false })
+  reactivityAdaptability?: SkillEvaluation;
 
-  @Prop({ type: SkillEvaluationSchema, required: true })
-  attitudeRespect: SkillEvaluation;
+  @Prop({ type: SkillEvaluationSchema, required: false })
+  attitudeRespect?: SkillEvaluation;
 
-  @Prop({ type: SkillEvaluationSchema, required: true })
-  assiduityRegularity: SkillEvaluation;
+  @Prop({ type: SkillEvaluationSchema, required: false })
+  assiduityRegularity?: SkillEvaluation;
 
-  @Prop({ type: SkillEvaluationSchema, required: true })
-  psychologicalGlobal: SkillEvaluation;
+  @Prop({ type: SkillEvaluationSchema, required: false })
+  psychologicalGlobal?: SkillEvaluation;
 }
 
 const MentalBehavioralSkillsSchema = SchemaFactory.createForClass(MentalBehavioralSkills);
 
+@Schema({ _id: false })
 class StrategicSkills {
-  @Prop({ type: SkillEvaluationSchema, required: true })
-  opponentReading: SkillEvaluation;
+  @Prop({ type: SkillEvaluationSchema, required: false })
+  opponentReading?: SkillEvaluation;
 
-  @Prop({ type: SkillEvaluationSchema, required: true })
-  adaptationDuringFight: SkillEvaluation;
+  @Prop({ type: SkillEvaluationSchema, required: false })
+  adaptationDuringFight?: SkillEvaluation;
 
-  @Prop({ type: SkillEvaluationSchema, required: true })
-  distanceManagement: SkillEvaluation;
+  @Prop({ type: SkillEvaluationSchema, required: false })
+  distanceManagement?: SkillEvaluation;
 
-  @Prop({ type: SkillEvaluationSchema, required: true })
-  comboChoice: SkillEvaluation;
+  @Prop({ type: SkillEvaluationSchema, required: false })
+  comboChoice?: SkillEvaluation;
 
-  @Prop({ type: SkillEvaluationSchema, required: true })
-  decisionUnderPressure: SkillEvaluation;
+  @Prop({ type: SkillEvaluationSchema, required: false })
+  decisionUnderPressure?: SkillEvaluation;
 
-  @Prop({ type: SkillEvaluationSchema, required: true })
-  strategicGlobal: SkillEvaluation;
+  @Prop({ type: SkillEvaluationSchema, required: false })
+  strategicGlobal?: SkillEvaluation;
 }
 
 const StrategicSkillsSchema = SchemaFactory.createForClass(StrategicSkills);
 
+@Schema({ _id: false })
 class WeightRegularity {
-  @Prop({ required: true })
-  isRegular: boolean;
+  @Prop({ required: false })
+  isRegular?: boolean;
 
-  @Prop({ required: true })
-  maxWeight: number;
+  @Prop({ required: false })
+  maxWeight?: number;
 }
 
 const WeightRegularitySchema = SchemaFactory.createForClass(WeightRegularity);
@@ -123,23 +129,23 @@ export class EvaluationSchema {
   @Prop({ required: true, type: Types.ObjectId, ref: 'FighterSchema' })
   fighterId: Types.ObjectId;
 
-  @Prop({ type: TechnicalSkillsSchema, required: true })
-  technicalSkills: TechnicalSkills;
+  @Prop({ type: TechnicalSkillsSchema, required: false })
+  technicalSkills?: TechnicalSkills;
 
-  @Prop({ type: PhysicalSkillsSchema, required: true })
-  physicalSkills: PhysicalSkills;
+  @Prop({ type: PhysicalSkillsSchema, required: false })
+  physicalSkills?: PhysicalSkills;
 
-  @Prop({ type: MentalBehavioralSkillsSchema, required: true })
-  mentalBehavioralSkills: MentalBehavioralSkills;
+  @Prop({ type: MentalBehavioralSkillsSchema, required: false })
+  mentalBehavioralSkills?: MentalBehavioralSkills;
 
-  @Prop({ type: StrategicSkillsSchema, required: true })
-  strategicSkills: StrategicSkills;
+  @Prop({ type: StrategicSkillsSchema, required: false })
+  strategicSkills?: StrategicSkills;
 
-  @Prop({ type: WeightRegularitySchema, required: true })
-  weightRegularity: WeightRegularity;
+  @Prop({ type: WeightRegularitySchema, required: false })
+  weightRegularity?: WeightRegularity;
 
-  @Prop({ required: true })
-  fightAptitude: boolean;
+  @Prop({ required: false })
+  fightAptitude?: boolean;
 
   createdAt: Date;
   updatedAt: Date;

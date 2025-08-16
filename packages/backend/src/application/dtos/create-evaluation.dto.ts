@@ -1,4 +1,4 @@
-import { IsString, IsNotEmpty, IsObject, IsBoolean, ValidateNested, IsNumber } from 'class-validator';
+import { IsString, IsNotEmpty, IsObject, IsBoolean, ValidateNested, IsNumber, IsOptional } from 'class-validator';
 import { Type } from 'class-transformer';
 import { SkillStatus } from '@/domain/entities/evaluation.entity';
 
@@ -6,128 +6,157 @@ class SkillEvaluationDto {
   @IsString()
   status: SkillStatus;
 
+  @IsOptional()
   @IsString()
-  improvementArea: string;
+  improvementArea?: string;
 }
 
 class TechnicalSkillsDto {
+  @IsOptional()
   @ValidateNested()
   @Type(() => SkillEvaluationDto)
-  boxing: SkillEvaluationDto;
+  boxing?: SkillEvaluationDto;
 
+  @IsOptional()
   @ValidateNested()
   @Type(() => SkillEvaluationDto)
-  kickboxing: SkillEvaluationDto;
+  kickboxing?: SkillEvaluationDto;
 
+  @IsOptional()
   @ValidateNested()
   @Type(() => SkillEvaluationDto)
-  clinch: SkillEvaluationDto;
+  clinch?: SkillEvaluationDto;
 
+  @IsOptional()
   @ValidateNested()
   @Type(() => SkillEvaluationDto)
-  wrestling: SkillEvaluationDto;
+  wrestling?: SkillEvaluationDto;
 
+  @IsOptional()
   @ValidateNested()
   @Type(() => SkillEvaluationDto)
-  grappling: SkillEvaluationDto;
+  grappling?: SkillEvaluationDto;
 
+  @IsOptional()
   @ValidateNested()
   @Type(() => SkillEvaluationDto)
-  jiujitsu: SkillEvaluationDto;
+  jiujitsu?: SkillEvaluationDto;
 
+  @IsOptional()
   @ValidateNested()
   @Type(() => SkillEvaluationDto)
-  technicalGlobal: SkillEvaluationDto;
+  technicalGlobal?: SkillEvaluationDto;
 }
 
 class PhysicalSkillsDto {
+  @IsOptional()
   @ValidateNested()
   @Type(() => SkillEvaluationDto)
-  strength: SkillEvaluationDto;
+  strength?: SkillEvaluationDto;
 
+  @IsOptional()
   @ValidateNested()
   @Type(() => SkillEvaluationDto)
-  endurance: SkillEvaluationDto;
+  endurance?: SkillEvaluationDto;
 
+  @IsOptional()
   @ValidateNested()
   @Type(() => SkillEvaluationDto)
-  speedExplosiveness: SkillEvaluationDto;
+  speedExplosiveness?: SkillEvaluationDto;
 
+  @IsOptional()
   @ValidateNested()
   @Type(() => SkillEvaluationDto)
-  mobilityAgility: SkillEvaluationDto;
+  mobilityAgility?: SkillEvaluationDto;
 
+  @IsOptional()
   @ValidateNested()
   @Type(() => SkillEvaluationDto)
-  recoveryResilience: SkillEvaluationDto;
+  recoveryResilience?: SkillEvaluationDto;
 
+  @IsOptional()
   @ValidateNested()
   @Type(() => SkillEvaluationDto)
-  physicalGlobal: SkillEvaluationDto;
+  physicalGlobal?: SkillEvaluationDto;
 }
 
 class MentalBehavioralSkillsDto {
+  @IsOptional()
   @ValidateNested()
   @Type(() => SkillEvaluationDto)
-  stressManagement: SkillEvaluationDto;
+  stressManagement?: SkillEvaluationDto;
 
+  @IsOptional()
   @ValidateNested()
   @Type(() => SkillEvaluationDto)
-  motivationDetermination: SkillEvaluationDto;
+  motivationDetermination?: SkillEvaluationDto;
 
+  @IsOptional()
   @ValidateNested()
   @Type(() => SkillEvaluationDto)
-  concentrationFocus: SkillEvaluationDto;
+  concentrationFocus?: SkillEvaluationDto;
 
+  @IsOptional()
   @ValidateNested()
   @Type(() => SkillEvaluationDto)
-  reactivityAdaptability: SkillEvaluationDto;
+  reactivityAdaptability?: SkillEvaluationDto;
 
+  @IsOptional()
   @ValidateNested()
   @Type(() => SkillEvaluationDto)
-  attitudeRespect: SkillEvaluationDto;
+  attitudeRespect?: SkillEvaluationDto;
 
+  @IsOptional()
   @ValidateNested()
   @Type(() => SkillEvaluationDto)
-  assiduityRegularity: SkillEvaluationDto;
+  assiduityRegularity?: SkillEvaluationDto;
 
+  @IsOptional()
   @ValidateNested()
   @Type(() => SkillEvaluationDto)
-  psychologicalGlobal: SkillEvaluationDto;
+  psychologicalGlobal?: SkillEvaluationDto;
 }
 
 class StrategicSkillsDto {
+  @IsOptional()
   @ValidateNested()
   @Type(() => SkillEvaluationDto)
-  opponentReading: SkillEvaluationDto;
+  opponentReading?: SkillEvaluationDto;
 
+  @IsOptional()
   @ValidateNested()
   @Type(() => SkillEvaluationDto)
-  adaptationDuringFight: SkillEvaluationDto;
+  adaptationDuringFight?: SkillEvaluationDto;
 
+  @IsOptional()
   @ValidateNested()
   @Type(() => SkillEvaluationDto)
-  distanceManagement: SkillEvaluationDto;
+  distanceManagement?: SkillEvaluationDto;
 
+  @IsOptional()
   @ValidateNested()
   @Type(() => SkillEvaluationDto)
-  comboChoice: SkillEvaluationDto;
+  comboChoice?: SkillEvaluationDto;
 
+  @IsOptional()
   @ValidateNested()
   @Type(() => SkillEvaluationDto)
-  decisionUnderPressure: SkillEvaluationDto;
+  decisionUnderPressure?: SkillEvaluationDto;
 
+  @IsOptional()
   @ValidateNested()
   @Type(() => SkillEvaluationDto)
-  strategicGlobal: SkillEvaluationDto;
+  strategicGlobal?: SkillEvaluationDto;
 }
 
 class WeightRegularityDto {
+  @IsOptional()
   @IsBoolean()
-  isRegular: boolean;
+  isRegular?: boolean;
 
+  @IsOptional()
   @IsNumber()
-  maxWeight: number;
+  maxWeight?: number;
 }
 
 export class CreateEvaluationDto {
@@ -135,26 +164,32 @@ export class CreateEvaluationDto {
   @IsNotEmpty()
   fighterId: string;
 
+  @IsOptional()
   @ValidateNested()
   @Type(() => TechnicalSkillsDto)
-  technicalSkills: TechnicalSkillsDto;
+  technicalSkills?: TechnicalSkillsDto;
 
+  @IsOptional()
   @ValidateNested()
   @Type(() => PhysicalSkillsDto)
-  physicalSkills: PhysicalSkillsDto;
+  physicalSkills?: PhysicalSkillsDto;
 
+  @IsOptional()
   @ValidateNested()
   @Type(() => MentalBehavioralSkillsDto)
-  mentalBehavioralSkills: MentalBehavioralSkillsDto;
+  mentalBehavioralSkills?: MentalBehavioralSkillsDto;
 
+  @IsOptional()
   @ValidateNested()
   @Type(() => StrategicSkillsDto)
-  strategicSkills: StrategicSkillsDto;
+  strategicSkills?: StrategicSkillsDto;
 
+  @IsOptional()
   @ValidateNested()
   @Type(() => WeightRegularityDto)
-  weightRegularity: WeightRegularityDto;
+  weightRegularity?: WeightRegularityDto;
 
+  @IsOptional()
   @IsBoolean()
-  fightAptitude: boolean;
+  fightAptitude?: boolean;
 }

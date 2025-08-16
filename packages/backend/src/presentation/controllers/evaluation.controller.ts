@@ -6,9 +6,14 @@ import {
   Patch,
   Param,
   Delete,
+  Inject,
 } from '@nestjs/common';
 import { CreateEvaluationDto } from '@/application/dtos/create-evaluation.dto';
 import { UpdateEvaluationDto } from '@/application/dtos/update-evaluation.dto';
+import {
+  EVALUATION_REPOSITORY,
+  EvaluationRepository,
+} from '@/domain/repositories/evaluation.repository';
 import {
   CreateEvaluationUseCase,
   GetEvaluationsUseCase,
@@ -21,41 +26,55 @@ import {
 @Controller('evaluations')
 export class EvaluationController {
   constructor(
-    private readonly createEvaluationUseCase: CreateEvaluationUseCase,
-    private readonly getEvaluationsUseCase: GetEvaluationsUseCase,
-    private readonly getEvaluationByIdUseCase: GetEvaluationByIdUseCase,
-    private readonly getEvaluationsByFighterUseCase: GetEvaluationsByFighterUseCase,
-    private readonly updateEvaluationUseCase: UpdateEvaluationUseCase,
-    private readonly deleteEvaluationUseCase: DeleteEvaluationUseCase,
+    @Inject(EVALUATION_REPOSITORY)
+    private readonly evaluationRepository: EvaluationRepository,
   ) {}
 
   @Post()
-  create(@Body() createEvaluationDto: CreateEvaluationDto) {
-    return this.createEvaluationUseCase.execute(createEvaluationDto);
+  async create(@Body() createEvaluationDto: CreateEvaluationDto) {
+    const createEvaluationUseCase = new CreateEvaluationUseCase(
+      this.evaluationRepository,
+    );
+    return createEvaluationUseCase.execute(createEvaluationDto);
   }
 
   @Get()
-  findAll() {
-    return this.getEvaluationsUseCase.execute();
+  async findAll() {
+    const getEvaluationsUseCase = new GetEvaluationsUseCase(
+      this.evaluationRepository,
+    );
+    return getEvaluationsUseCase.execute();
   }
 
   @Get(':id')
-  findOne(@Param('id') id: string) {
-    return this.getEvaluationByIdUseCase.execute(id);
+  async findOne(@Param('id') id: string) {
+    const getEvaluationByIdUseCase = new GetEvaluationByIdUseCase(
+      this.evaluationRepository,
+    );
+    return getEvaluationByIdUseCase.execute(id);
   }
 
   @Get('fighter/:fighterId')
-  findByFighter(@Param('fighterId') fighterId: string) {
-    return this.getEvaluationsByFighterUseCase.execute(fighterId);
+  async findByFighter(@Param('fighterId') fighterId: string) {
+    const getEvaluationsByFighterUseCase = new GetEvaluationsByFighterUseCase(
+      this.evaluationRepository,
+    );
+    return getEvaluationsByFighterUseCase.execute(fighterId);
   }
 
   @Patch(':id')
-  update(@Param('id') id: string, @Body() updateEvaluationDto: UpdateEvaluationDto) {
-    return this.updateEvaluationUseCase.execute(id, updateEvaluationDto);
+  async update(@Param('id') id: string, @Body() updateEvaluationDto: UpdateEvaluationDto) {
+    const updateEvaluationUseCase = new UpdateEvaluationUseCase(
+      this.evaluationRepository,
+    );
+    return updateEvaluationUseCase.execute(id, updateEvaluationDto);
   }
 
   @Delete(':id')
-  remove(@Param('id') id: string) {
-    return this.deleteEvaluationUseCase.execute(id);
+  async remove(@Param('id') id: string) {
+    const deleteEvaluationUseCase = new DeleteEvaluationUseCase(
+      this.evaluationRepository,
+    );
+    return deleteEvaluationUseCase.execute(id);
   }
 }

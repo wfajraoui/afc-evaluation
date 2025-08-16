@@ -1,9 +1,12 @@
-import { Injectable } from '@nestjs/common';
-import { InjectModel } from '@nestjs/mongoose';
-import { Model } from 'mongoose';
-import { EvaluationRepository } from '@/domain/repositories/evaluation.repository';
-import { Evaluation } from '@/domain/entities/evaluation.entity';
-import { EvaluationSchema, EvaluationDocument } from '../database/schemas/evaluation.schema';
+import { Injectable } from "@nestjs/common";
+import { InjectModel } from "@nestjs/mongoose";
+import { Model } from "mongoose";
+import { EvaluationRepository } from "@/domain/repositories/evaluation.repository";
+import { Evaluation } from "@/domain/entities/evaluation.entity";
+import {
+  EvaluationSchema,
+  EvaluationDocument,
+} from "../database/schemas/evaluation.schema";
 
 @Injectable()
 export class MongooseEvaluationRepository implements EvaluationRepository {
@@ -28,14 +31,20 @@ export class MongooseEvaluationRepository implements EvaluationRepository {
   }
 
   async create(entity: Partial<Evaluation>): Promise<Evaluation> {
-    const created = new this.evaluationModel(entity);
+    const plainEntity = JSON.parse(JSON.stringify(entity));
+    const created = new this.evaluationModel(plainEntity);
     const saved = await created.save();
     return this.toEntity(saved);
   }
 
-  async update(id: string, entity: Partial<Evaluation>): Promise<Evaluation | null> {
+  async update(
+    id: string,
+    entity: Partial<Evaluation>,
+  ): Promise<Evaluation | null> {
+    // Convert DTO class instances to plain objects
+    const plainEntity = JSON.parse(JSON.stringify(entity));
     const updated = await this.evaluationModel
-      .findByIdAndUpdate(id, entity, { new: true })
+      .findByIdAndUpdate(id, plainEntity, { new: true })
       .exec();
     return updated ? this.toEntity(updated) : null;
   }

@@ -34,6 +34,7 @@ const FighterModal: React.FC<FighterModalProps> = ({
 }) => {
   const [form] = Form.useForm();
   const [photoPreview, setPhotoPreview] = useState<string | undefined>();
+  const [avatarInitial, setAvatarInitial] = useState<string>('P');
 
   // Fetch data from APIs instead of mocked data
   const { data: grades = [], isLoading: gradesLoading } = useQuery({
@@ -61,19 +62,24 @@ const FighterModal: React.FC<FighterModalProps> = ({
   });
 
   useEffect(() => {
-    if (fighter) {
-      form.setFieldsValue({
-        ...fighter,
-        birthDate: dayjs(fighter.birthDate),
-      });
-      setPhotoPreview(fighter.photoUrl);
-    } else {
-      form.resetFields();
-      setPhotoPreview(undefined);
+    if (visible) {
+      if (fighter) {
+        form.setFieldsValue({
+          ...fighter,
+          birthDate: dayjs(fighter.birthDate),
+        });
+        setPhotoPreview(fighter.photoUrl);
+        setAvatarInitial(fighter.firstName?.charAt(0) || 'P');
+      } else {
+        form.resetFields();
+        setPhotoPreview(undefined);
+        setAvatarInitial('P');
+      }
     }
   }, [fighter, form, visible]);
 
   const handleSubmit = async () => {
+    if (!visible) return;
     try {
       const values = await form.validateFields();
       const fighterData: Fighter = {
@@ -116,7 +122,7 @@ const FighterModal: React.FC<FighterModalProps> = ({
     };
     reader.readAsDataURL(file);
 
-    return false; // Prevent auto upload for now
+    return false;
   };
 
   const isLoading = gradesLoading || competitorsLoading || weightCategoriesLoading;
@@ -132,7 +138,8 @@ const FighterModal: React.FC<FighterModalProps> = ({
       cancelText="Annuler"
       confirmLoading={isLoading}
     >
-      <Form form={form} layout="vertical" size="large">
+      {visible && (
+        <Form key={visible ? 'open' : 'closed'} form={form} layout="vertical" size="large">
         <div style={{ display: 'flex', alignItems: 'center', marginBottom: 24 }}>
           <div style={{ marginRight: 24 }}>
             <Avatar
@@ -140,7 +147,7 @@ const FighterModal: React.FC<FighterModalProps> = ({
               src={photoPreview}
               style={{ backgroundColor: '#1890ff', fontSize: '24px' }}
             >
-              {form.getFieldValue('firstName')?.charAt(0) || 'P'}
+              {avatarInitial}
             </Avatar>
           </div>
           <Upload
@@ -161,7 +168,10 @@ const FighterModal: React.FC<FighterModalProps> = ({
             label="Prénom"
             rules={[{ required: true, message: 'Le prénom est obligatoire' }]}
           >
-            <Input placeholder="Prénom" />
+            <Input 
+              placeholder="Prénom" 
+              onChange={(e) => setAvatarInitial(e.target.value?.charAt(0) || 'P')}
+            />
           </Form.Item>
 
           <Form.Item
@@ -252,7 +262,8 @@ const FighterModal: React.FC<FighterModalProps> = ({
             <Spin /> <span style={{ marginLeft: 8 }}>Chargement des données...</span>
           </div>
         )}
-      </Form>
+        </Form>
+      )}
     </Modal>
   );
 };

@@ -39,61 +39,61 @@ export interface Fighter {
 
 export interface SkillEvaluation {
   status: SkillStatus;
-  improvementArea: string;
+  improvementArea?: string;
 }
 
 export interface TechnicalSkills {
-  boxing: SkillEvaluation;
-  kickboxing: SkillEvaluation;
-  clinch: SkillEvaluation;
-  wrestling: SkillEvaluation;
-  grappling: SkillEvaluation;
-  jiujitsu: SkillEvaluation;
-  technicalGlobal: SkillEvaluation;
+  boxing?: SkillEvaluation;
+  kickboxing?: SkillEvaluation;
+  clinch?: SkillEvaluation;
+  wrestling?: SkillEvaluation;
+  grappling?: SkillEvaluation;
+  jiujitsu?: SkillEvaluation;
+  technicalGlobal?: SkillEvaluation;
 }
 
 export interface PhysicalSkills {
-  strength: SkillEvaluation;
-  endurance: SkillEvaluation;
-  speedExplosiveness: SkillEvaluation;
-  mobilityAgility: SkillEvaluation;
-  recoveryResilience: SkillEvaluation;
-  physicalGlobal: SkillEvaluation;
+  strength?: SkillEvaluation;
+  endurance?: SkillEvaluation;
+  speedExplosiveness?: SkillEvaluation;
+  mobilityAgility?: SkillEvaluation;
+  recoveryResilience?: SkillEvaluation;
+  physicalGlobal?: SkillEvaluation;
 }
 
 export interface MentalBehavioralSkills {
-  stressManagement: SkillEvaluation;
-  motivationDetermination: SkillEvaluation;
-  concentrationFocus: SkillEvaluation;
-  reactivityAdaptability: SkillEvaluation;
-  attitudeRespect: SkillEvaluation;
-  assiduityRegularity: SkillEvaluation;
-  psychologicalGlobal: SkillEvaluation;
+  stressManagement?: SkillEvaluation;
+  motivationDetermination?: SkillEvaluation;
+  concentrationFocus?: SkillEvaluation;
+  reactivityAdaptability?: SkillEvaluation;
+  attitudeRespect?: SkillEvaluation;
+  assiduityRegularity?: SkillEvaluation;
+  psychologicalGlobal?: SkillEvaluation;
 }
 
 export interface StrategicSkills {
-  opponentReading: SkillEvaluation;
-  adaptationDuringFight: SkillEvaluation;
-  distanceManagement: SkillEvaluation;
-  comboChoice: SkillEvaluation;
-  decisionUnderPressure: SkillEvaluation;
-  strategicGlobal: SkillEvaluation;
+  opponentReading?: SkillEvaluation;
+  adaptationDuringFight?: SkillEvaluation;
+  distanceManagement?: SkillEvaluation;
+  comboChoice?: SkillEvaluation;
+  decisionUnderPressure?: SkillEvaluation;
+  strategicGlobal?: SkillEvaluation;
 }
 
 export interface WeightRegularity {
-  isRegular: boolean;
-  maxWeight: number;
+  isRegular?: boolean;
+  maxWeight?: number;
 }
 
 export interface Evaluation {
   id: string;
   fighterId: string;
-  technicalSkills: TechnicalSkills;
-  physicalSkills: PhysicalSkills;
-  mentalBehavioralSkills: MentalBehavioralSkills;
-  strategicSkills: StrategicSkills;
-  weightRegularity: WeightRegularity;
-  fightAptitude: boolean;
+  technicalSkills?: TechnicalSkills;
+  physicalSkills?: PhysicalSkills;
+  mentalBehavioralSkills?: MentalBehavioralSkills;
+  strategicSkills?: StrategicSkills;
+  weightRegularity?: WeightRegularity;
+  fightAptitude?: boolean;
   createdAt: Date;
   updatedAt: Date;
 }
