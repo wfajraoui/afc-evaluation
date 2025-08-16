@@ -40,7 +40,7 @@ export const weightCategoryApi = {
 
 // Fighters API
 export const fighterApi = {
-  getAll: () => api.get<Fighter[]>('/fighters'),
+  getAll: (search?: string) => api.get<Fighter[]>(`/fighters${search ? `?search=${encodeURIComponent(search)}` : ''}`),
   getById: (id: string) => api.get<Fighter>(`/fighters/${id}`),
   create: (data: FormData) => api.post<Fighter>('/fighters', data, {
     headers: { 'Content-Type': 'multipart/form-data' },

@@ -9,6 +9,7 @@ import {
   UseInterceptors,
   UploadedFile,
   Inject,
+  Query,
 } from "@nestjs/common";
 import { FileInterceptor } from "@nestjs/platform-express";
 import { diskStorage } from "multer";
@@ -24,6 +25,7 @@ import {
   UpdateFighterUseCase,
   DeleteFighterUseCase,
 } from "@/application/use-cases/fighter";
+import { SearchFightersUseCase } from "@/application/use-cases/fighter/search-fighters.use-case";
 
 @Controller("fighters")
 export class FighterController {
@@ -54,7 +56,11 @@ export class FighterController {
   }
 
   @Get()
-  findAll() {
+  findAll(@Query('search') keyword?: string) {
+    if (keyword) {
+      const searchFightersUseCase = new SearchFightersUseCase(this.fighterRepository);
+      return searchFightersUseCase.execute(keyword);
+    }
     const getFightersUseCase = new GetFightersUseCase(this.fighterRepository);
     return getFightersUseCase.execute();
   }

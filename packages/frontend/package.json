@@ -10,17 +10,19 @@
     "preview": "vite preview"
   },
   "dependencies": {
-    "react": "^18.2.0",
-    "react-dom": "^18.2.0",
-    "react-router-dom": "^6.20.1",
-    "antd": "^5.12.8",
+    "@afc-evaluation/shared": "workspace:*",
     "@ant-design/icons": "^5.2.6",
+    "@tanstack/react-query": "^5.17.9",
+    "antd": "^5.12.8",
     "axios": "^1.6.2",
     "dayjs": "^1.11.10",
-    "@tanstack/react-query": "^5.17.9",
-    "@afc-evaluation/shared": "workspace:*"
+    "lodash.debounce": "^4.0.8",
+    "react": "^18.2.0",
+    "react-dom": "^18.2.0",
+    "react-router-dom": "^6.20.1"
   },
   "devDependencies": {
+    "@types/lodash.debounce": "^4.0.9",
     "@types/react": "^18.2.43",
     "@types/react-dom": "^18.2.17",
     "@typescript-eslint/eslint-plugin": "^6.14.0",

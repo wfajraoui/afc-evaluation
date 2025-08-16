@@ -95,6 +95,66 @@ export class MongooseFighterRepository implements FighterRepository {
     return !!result;
   }
 
+  async search(keyword: string): Promise<Fighter[]> {
+    const searchRegex = new RegExp(keyword, "i"); // Case-insensitive search
+
+    const fighters = await this.fighterModel.aggregate([
+      {
+        $lookup: {
+          from: "gradeschemas",
+          localField: "gradeId",
+          foreignField: "_id",
+          as: "grade",
+        },
+      },
+      {
+        $lookup: {
+          from: "competitorschemas",
+          localField: "competitorId",
+          foreignField: "_id",
+          as: "competitor",
+        },
+      },
+      {
+        $lookup: {
+          from: "weightcategoryschemas",
+          localField: "weightCategoryId",
+          foreignField: "_id",
+          as: "weightCategory",
+        },
+      },
+      {
+        $match: {
+          $or: [
+            { firstName: searchRegex },
+            { lastName: searchRegex },
+            { palmares: searchRegex },
+            { "grade.name": searchRegex },
+            { "competitor.name": searchRegex },
+            { "weightCategory.name": searchRegex },
+          ],
+        },
+      },
+      {
+        $addFields: {
+          gradeId: { $arrayElemAt: ["$grade", 0] },
+          competitorId: { $arrayElemAt: ["$competitor", 0] },
+          weightCategoryId: { $arrayElemAt: ["$weightCategory", 0] },
+        },
+      },
+      {
+        $project: {
+          grade: 0,
+          competitor: 0,
+          weightCategory: 0,
+        },
+      },
+    ]);
+
+    const docs = fighters.map((fighter) => new this.fighterModel(fighter));
+    return docs.map(this.toEntity.bind(this));
+  }
+
   private toEntity(doc: FighterDocument): Fighter {
     const isGradePopulated =
       doc.gradeId && typeof doc.gradeId === "object" && "name" in doc.gradeId;

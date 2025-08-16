@@ -1,5 +1,6 @@
-import { useState } from 'react';
-import { useNavigate } from 'react-router-dom';
+import { useState, useCallback, useEffect } from 'react';
+import { useNavigate, useSearchParams } from 'react-router-dom';
+import debounce from 'lodash.debounce';
 import { useQuery } from '@tanstack/react-query';
 import {
   Table,
@@ -11,8 +12,9 @@ import {
   Pagination,
   message,
   Spin,
+  Input,
 } from 'antd';
-import { PlusOutlined, EyeOutlined, EditOutlined } from '@ant-design/icons';
+import { PlusOutlined, EyeOutlined, EditOutlined, SearchOutlined } from '@ant-design/icons';
 import { Fighter } from '@afc-evaluation/shared';
 import FighterModal from '@/components/FighterModal';
 import { fighterApi } from '@/services/api';
@@ -22,16 +24,43 @@ const { Title } = Typography;
 
 const HomePage = () => {
   const navigate = useNavigate();
+  const [searchParams, setSearchParams] = useSearchParams();
   const [isModalVisible, setIsModalVisible] = useState(false);
   const [editingFighter, setEditingFighter] = useState<Fighter | undefined>();
   const [currentPage, setCurrentPage] = useState(1);
   const [pageSize, setPageSize] = useState(10);
+  const [inputValue, setInputValue] = useState('');
 
-  // Fetch fighters using TanStack Query
+  const searchKeyword = searchParams.get('search') || '';
+
+  useEffect(() => {
+    setInputValue(searchKeyword);
+  }, [searchKeyword]);
+
+  const debouncedSearch = useCallback(
+    debounce((keyword: string) => {
+      const newSearchParams = new URLSearchParams(searchParams);
+      if (keyword.trim()) {
+        newSearchParams.set('search', keyword.trim());
+      } else {
+        newSearchParams.delete('search');
+      }
+      setSearchParams(newSearchParams);
+      setCurrentPage(1); // Reset to first page when searching
+    }, 800),
+    [searchParams, setSearchParams]
+  );
+
+  useEffect(() => {
+    return () => {
+      debouncedSearch.cancel();
+    };
+  }, [debouncedSearch]);
+
   const { data: fighters = [], isLoading, error, refetch } = useQuery({
-    queryKey: ['fighters'],
+    queryKey: ['fighters', searchKeyword],
     queryFn: async () => {
-      const response = await fighterApi.getAll();
+      const response = await fighterApi.getAll(searchKeyword || undefined);
       return response.data;
     },
   });
@@ -161,8 +190,7 @@ const HomePage = () => {
   const handleSave = async (fighter: Fighter) => {
     try {
       const formData = new FormData();
-      
-      // Add all fighter data to FormData
+
       Object.keys(fighter).forEach(key => {
         if (key !== 'id' && key !== 'photoUrl' && fighter[key as keyof Fighter] !== undefined) {
           const value = fighter[key as keyof Fighter];
@@ -174,7 +202,6 @@ const HomePage = () => {
         }
       });
 
-      // Handle photo upload if it's a base64 data URL
       if (fighter.photoUrl && fighter.photoUrl.startsWith('data:')) {
         const base64Data = fighter.photoUrl.split(',')[1];
         const mimeType = fighter.photoUrl.split(';')[0].split(':')[1];
@@ -232,6 +259,28 @@ const HomePage = () => {
             Ajouter un joueur
           </Button>
         </div>
+      </div>
+
+      <div style={{ marginBottom: 16 }}>
+        <Input.Search
+          placeholder="Rechercher par nom, prénom, grade, compétiteur, poids ou palmarès..."
+          allowClear
+          enterButton="Rechercher"
+          size="large"
+          prefix={<SearchOutlined />}
+          value={inputValue}
+          onChange={(e) => {
+            const value = e.target.value;
+            setInputValue(value); // Update input immediately
+            debouncedSearch(value); // Debounce URL update
+          }}
+          onSearch={(value) => {
+            // Handle enter key or search button click
+            setInputValue(value);
+            debouncedSearch(value);
+          }}
+          style={{ maxWidth: 600 }}
+        />
       </div>
 
       <Table

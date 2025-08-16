@@ -14,6 +14,7 @@ import {
   UpdateFighterUseCase,
   DeleteFighterUseCase,
 } from "@/application/use-cases/fighter";
+import { FighterIndexes } from "@/infrastructure/database/indexes/fighter.indexes";
 
 @Module({
   imports: [
@@ -32,6 +33,7 @@ import {
     GetFighterByIdUseCase,
     UpdateFighterUseCase,
     DeleteFighterUseCase,
+    FighterIndexes,
   ],
   exports: [FIGHTER_REPOSITORY],
 })
