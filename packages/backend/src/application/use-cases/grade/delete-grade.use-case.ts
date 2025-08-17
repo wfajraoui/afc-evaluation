@@ -1,5 +1,6 @@
-import { Injectable, Inject, NotFoundException } from '@nestjs/common';
+import { Injectable, Inject } from '@nestjs/common';
 import { GRADE_REPOSITORY, GradeRepository } from '@/domain/repositories/grade.repository';
+import { GradeNotFoundError } from '@/domain/exceptions/grade.exceptions';
 
 @Injectable()
 export class DeleteGradeUseCase {
@@ -12,7 +13,7 @@ export class DeleteGradeUseCase {
     const deleted = await this.gradeRepository.delete(id);
     
     if (!deleted) {
-      throw new NotFoundException(`Grade with ID ${id} not found`);
+      throw new GradeNotFoundError(id);
     }
   }
 }

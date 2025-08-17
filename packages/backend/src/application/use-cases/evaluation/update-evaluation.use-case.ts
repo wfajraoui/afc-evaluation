@@ -1,7 +1,8 @@
-import { Injectable, Inject, NotFoundException } from '@nestjs/common';
+import { Injectable, Inject } from '@nestjs/common';
 import { EVALUATION_REPOSITORY, EvaluationRepository } from '@/domain/repositories/evaluation.repository';
 import { Evaluation } from '@/domain/entities/evaluation.entity';
 import { UpdateEvaluationDto } from '@/application/dtos/update-evaluation.dto';
+import { EvaluationNotFoundError } from '@/domain/exceptions/evaluation.exceptions';
 
 @Injectable()
 export class UpdateEvaluationUseCase {
@@ -14,7 +15,7 @@ export class UpdateEvaluationUseCase {
     const updatedEvaluation = await this.evaluationRepository.update(id, dto);
     
     if (!updatedEvaluation) {
-      throw new NotFoundException(`Evaluation with ID ${id} not found`);
+      throw new EvaluationNotFoundError(id);
     }
 
     return updatedEvaluation;

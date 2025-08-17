@@ -1,5 +1,6 @@
-import { Injectable, Inject, NotFoundException } from '@nestjs/common';
+import { Injectable, Inject } from '@nestjs/common';
 import { COMPETITOR_REPOSITORY, CompetitorRepository } from '@/domain/repositories/competitor.repository';
+import { CompetitorNotFoundError } from '@/domain/exceptions/competitor.exceptions';
 
 @Injectable()
 export class DeleteCompetitorUseCase {
@@ -12,7 +13,7 @@ export class DeleteCompetitorUseCase {
     const deleted = await this.competitorRepository.delete(id);
     
     if (!deleted) {
-      throw new NotFoundException(`Competitor with ID ${id} not found`);
+      throw new CompetitorNotFoundError(id);
     }
   }
 }

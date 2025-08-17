@@ -6,6 +6,7 @@ import {
   Patch,
   Param,
   Delete,
+  Inject,
 } from '@nestjs/common';
 import { CreateCompetitorDto } from '@/application/dtos/create-competitor.dto';
 import { UpdateCompetitorDto } from '@/application/dtos/update-competitor.dto';
@@ -16,30 +17,31 @@ import {
   UpdateCompetitorUseCase,
   DeleteCompetitorUseCase,
 } from '@/application/use-cases/competitor';
+import { COMPETITOR_REPOSITORY, CompetitorRepository } from '@/domain/repositories/competitor.repository';
 
 @Controller('competitors')
 export class CompetitorController {
   constructor(
-    private readonly createCompetitorUseCase: CreateCompetitorUseCase,
-    private readonly getCompetitorsUseCase: GetCompetitorsUseCase,
-    private readonly getCompetitorByIdUseCase: GetCompetitorByIdUseCase,
-    private readonly updateCompetitorUseCase: UpdateCompetitorUseCase,
-    private readonly deleteCompetitorUseCase: DeleteCompetitorUseCase,
+    @Inject(COMPETITOR_REPOSITORY)
+    private readonly competitorRepository: CompetitorRepository,
   ) {}
 
   @Post()
   async create(@Body() createCompetitorDto: CreateCompetitorDto) {
-    return this.createCompetitorUseCase.execute(createCompetitorDto);
+    const createCompetitorUseCase = new CreateCompetitorUseCase(this.competitorRepository);
+    return createCompetitorUseCase.execute(createCompetitorDto);
   }
 
   @Get()
   findAll() {
-    return this.getCompetitorsUseCase.execute();
+    const getCompetitorsUseCase = new GetCompetitorsUseCase(this.competitorRepository);
+    return getCompetitorsUseCase.execute();
   }
 
   @Get(':id')
   findOne(@Param('id') id: string) {
-    return this.getCompetitorByIdUseCase.execute(id);
+    const getCompetitorByIdUseCase = new GetCompetitorByIdUseCase(this.competitorRepository);
+    return getCompetitorByIdUseCase.execute(id);
   }
 
   @Patch(':id')
@@ -47,11 +49,13 @@ export class CompetitorController {
     @Param('id') id: string,
     @Body() updateCompetitorDto: UpdateCompetitorDto,
   ) {
-    return this.updateCompetitorUseCase.execute(id, updateCompetitorDto);
+    const updateCompetitorUseCase = new UpdateCompetitorUseCase(this.competitorRepository);
+    return updateCompetitorUseCase.execute(id, updateCompetitorDto);
   }
 
   @Delete(':id')
   remove(@Param('id') id: string) {
-    return this.deleteCompetitorUseCase.execute(id);
+    const deleteCompetitorUseCase = new DeleteCompetitorUseCase(this.competitorRepository);
+    return deleteCompetitorUseCase.execute(id);
   }
 }

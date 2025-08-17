@@ -1,9 +1,12 @@
-import { Injectable } from '@nestjs/common';
-import { InjectModel } from '@nestjs/mongoose';
-import { Model } from 'mongoose';
-import { GradeRepository } from '@/domain/repositories/grade.repository';
-import { Grade } from '@/domain/entities/grade.entity';
-import { GradeSchema, GradeDocument } from '../database/schemas/grade.schema';
+import { Injectable } from "@nestjs/common";
+import { InjectModel } from "@nestjs/mongoose";
+import { Model } from "mongoose";
+import { GradeRepository } from "@/domain/repositories/grade.repository";
+import { Grade } from "@/domain/entities/grade.entity";
+import {
+  GradeSchema,
+  GradeDocument,
+} from "@/infrastructure/database/schemas/grade.schema";
 
 @Injectable()
 export class MongooseGradeRepository implements GradeRepository {

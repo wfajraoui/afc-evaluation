@@ -1,12 +1,17 @@
-import { Injectable } from '@nestjs/common';
-import { InjectModel } from '@nestjs/mongoose';
-import { Model } from 'mongoose';
-import { WeightCategoryRepository } from '@/domain/repositories/weight-category.repository';
-import { WeightCategory } from '@/domain/entities/weight-category.entity';
-import { WeightCategorySchema, WeightCategoryDocument } from '../database/schemas/weight-category.schema';
+import { Injectable } from "@nestjs/common";
+import { InjectModel } from "@nestjs/mongoose";
+import { Model } from "mongoose";
+import { WeightCategoryRepository } from "@/domain/repositories/weight-category.repository";
+import { WeightCategory } from "@/domain/entities/weight-category.entity";
+import {
+  WeightCategorySchema,
+  WeightCategoryDocument,
+} from "@/infrastructure/database/schemas/weight-category.schema";
 
 @Injectable()
-export class MongooseWeightCategoryRepository implements WeightCategoryRepository {
+export class MongooseWeightCategoryRepository
+  implements WeightCategoryRepository
+{
   constructor(
     @InjectModel(WeightCategorySchema.name)
     private readonly weightCategoryModel: Model<WeightCategoryDocument>,
@@ -28,7 +33,10 @@ export class MongooseWeightCategoryRepository implements WeightCategoryRepositor
     return this.toEntity(saved);
   }
 
-  async update(id: string, entity: Partial<WeightCategory>): Promise<WeightCategory | null> {
+  async update(
+    id: string,
+    entity: Partial<WeightCategory>,
+  ): Promise<WeightCategory | null> {
     const updated = await this.weightCategoryModel
       .findByIdAndUpdate(id, entity, { new: true })
       .exec();

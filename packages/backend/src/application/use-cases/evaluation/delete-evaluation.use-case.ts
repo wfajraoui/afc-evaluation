@@ -1,5 +1,6 @@
-import { Injectable, Inject, NotFoundException } from '@nestjs/common';
+import { Injectable, Inject } from '@nestjs/common';
 import { EVALUATION_REPOSITORY, EvaluationRepository } from '@/domain/repositories/evaluation.repository';
+import { EvaluationNotFoundError } from '@/domain/exceptions/evaluation.exceptions';
 
 @Injectable()
 export class DeleteEvaluationUseCase {
@@ -12,7 +13,7 @@ export class DeleteEvaluationUseCase {
     const deleted = await this.evaluationRepository.delete(id);
     
     if (!deleted) {
-      throw new NotFoundException(`Evaluation with ID ${id} not found`);
+      throw new EvaluationNotFoundError(id);
     }
   }
 }

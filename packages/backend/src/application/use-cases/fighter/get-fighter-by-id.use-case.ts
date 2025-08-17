@@ -1,5 +1,6 @@
 import { FighterRepository } from '@/domain/repositories/fighter.repository';
 import { Fighter } from '@/domain/entities/fighter.entity';
+import { FighterNotFoundError } from '@/domain/exceptions/fighter.exceptions';
 
 export class GetFighterByIdUseCase {
   constructor(
@@ -10,7 +11,7 @@ export class GetFighterByIdUseCase {
     const fighter = await this.fighterRepository.findById(id);
     
     if (!fighter) {
-      throw new Error(`Fighter with ID ${id} not found`);
+      throw new FighterNotFoundError(id);
     }
 
     return fighter;

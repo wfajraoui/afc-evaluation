@@ -1,5 +1,6 @@
 import { EvaluationRepository } from '@/domain/repositories/evaluation.repository';
 import { Evaluation } from '@/domain/entities/evaluation.entity';
+import { EvaluationNotFoundError } from '@/domain/exceptions/evaluation.exceptions';
 
 export class GetEvaluationByIdUseCase {
   constructor(
@@ -10,7 +11,7 @@ export class GetEvaluationByIdUseCase {
     const evaluation = await this.evaluationRepository.findById(id);
     
     if (!evaluation) {
-      throw new Error(`Evaluation with ID ${id} not found`);
+      throw new EvaluationNotFoundError(id);
     }
 
     return evaluation;

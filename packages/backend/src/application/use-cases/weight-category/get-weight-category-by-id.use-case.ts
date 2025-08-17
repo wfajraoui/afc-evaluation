@@ -1,5 +1,6 @@
 import { WeightCategoryRepository } from '@/domain/repositories/weight-category.repository';
 import { WeightCategory } from '@/domain/entities/weight-category.entity';
+import { WeightCategoryNotFoundError } from '@/domain/exceptions/weight-category.exceptions';
 
 export class GetWeightCategoryByIdUseCase {
   constructor(
@@ -10,7 +11,7 @@ export class GetWeightCategoryByIdUseCase {
     const weightCategory = await this.weightCategoryRepository.findById(id);
     
     if (!weightCategory) {
-      throw new Error(`Weight category with ID ${id} not found`);
+      throw new WeightCategoryNotFoundError(id);
     }
 
     return weightCategory;

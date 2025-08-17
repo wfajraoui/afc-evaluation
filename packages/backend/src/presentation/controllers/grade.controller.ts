@@ -6,6 +6,7 @@ import {
   Patch,
   Param,
   Delete,
+  Inject,
 } from '@nestjs/common';
 import { CreateGradeDto } from '@/application/dtos/create-grade.dto';
 import { UpdateGradeDto } from '@/application/dtos/update-grade.dto';
@@ -16,30 +17,31 @@ import {
   UpdateGradeUseCase,
   DeleteGradeUseCase,
 } from '@/application/use-cases/grade';
+import { GRADE_REPOSITORY, GradeRepository } from '@/domain/repositories/grade.repository';
 
 @Controller('grades')
 export class GradeController {
   constructor(
-    private readonly createGradeUseCase: CreateGradeUseCase,
-    private readonly getGradesUseCase: GetGradesUseCase,
-    private readonly getGradeByIdUseCase: GetGradeByIdUseCase,
-    private readonly updateGradeUseCase: UpdateGradeUseCase,
-    private readonly deleteGradeUseCase: DeleteGradeUseCase,
+    @Inject(GRADE_REPOSITORY)
+    private readonly gradeRepository: GradeRepository,
   ) {}
 
   @Post()
   async create(@Body() createGradeDto: CreateGradeDto) {
-    return this.createGradeUseCase.execute(createGradeDto);
+    const createGradeUseCase = new CreateGradeUseCase(this.gradeRepository);
+    return createGradeUseCase.execute(createGradeDto);
   }
 
   @Get()
   findAll() {
-    return this.getGradesUseCase.execute();
+    const getGradesUseCase = new GetGradesUseCase(this.gradeRepository);
+    return getGradesUseCase.execute();
   }
 
   @Get(':id')
   findOne(@Param('id') id: string) {
-    return this.getGradeByIdUseCase.execute(id);
+    const getGradeByIdUseCase = new GetGradeByIdUseCase(this.gradeRepository);
+    return getGradeByIdUseCase.execute(id);
   }
 
   @Patch(':id')
@@ -47,11 +49,13 @@ export class GradeController {
     @Param('id') id: string,
     @Body() updateGradeDto: UpdateGradeDto,
   ) {
-    return this.updateGradeUseCase.execute(id, updateGradeDto);
+    const updateGradeUseCase = new UpdateGradeUseCase(this.gradeRepository);
+    return updateGradeUseCase.execute(id, updateGradeDto);
   }
 
   @Delete(':id')
   remove(@Param('id') id: string) {
-    return this.deleteGradeUseCase.execute(id);
+    const deleteGradeUseCase = new DeleteGradeUseCase(this.gradeRepository);
+    return deleteGradeUseCase.execute(id);
   }
 }

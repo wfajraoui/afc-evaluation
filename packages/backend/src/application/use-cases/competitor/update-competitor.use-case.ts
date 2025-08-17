@@ -1,7 +1,8 @@
-import { Injectable, Inject, NotFoundException } from '@nestjs/common';
+import { Injectable, Inject } from '@nestjs/common';
 import { COMPETITOR_REPOSITORY, CompetitorRepository } from '@/domain/repositories/competitor.repository';
 import { Competitor } from '@/domain/entities/competitor.entity';
 import { UpdateCompetitorDto } from '@/application/dtos/update-competitor.dto';
+import { CompetitorNotFoundError } from '@/domain/exceptions/competitor.exceptions';
 
 @Injectable()
 export class UpdateCompetitorUseCase {
@@ -14,7 +15,7 @@ export class UpdateCompetitorUseCase {
     const updatedCompetitor = await this.competitorRepository.update(id, dto);
     
     if (!updatedCompetitor) {
-      throw new NotFoundException(`Competitor with ID ${id} not found`);
+      throw new CompetitorNotFoundError(id);
     }
 
     return updatedCompetitor;

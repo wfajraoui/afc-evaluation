@@ -6,16 +6,11 @@ import { Fighter } from "@/domain/entities/fighter.entity";
 import {
   FighterSchema,
   FighterDocument,
-} from "../database/schemas/fighter.schema";
-import { GradeDocument, GradeSchema } from "../database/schemas/grade.schema";
-import {
-  CompetitorDocument,
-  CompetitorSchema,
-} from "../database/schemas/competitor.schema";
-import {
-  WeightCategoryDocument,
-  WeightCategorySchema,
-} from "../database/schemas/weight-category.schema";
+} from "@/infrastructure/database/schemas/fighter.schema";
+import { GradeDocument } from "@/infrastructure/database/schemas/grade.schema";
+import { CompetitorDocument } from "@/infrastructure/database/schemas/competitor.schema";
+import { WeightCategoryDocument } from "@/infrastructure/database/schemas/weight-category.schema";
+import { FighterCreationFailedError } from "@/domain/exceptions/fighter.exceptions";
 
 interface PopulatedFighterDocument
   extends Omit<
@@ -87,10 +82,12 @@ export class MongooseFighterRepository implements FighterRepository {
       .exec();
 
     if (!populated) {
-      throw new Error("Failed to retrieve created fighter");
+      throw new FighterCreationFailedError(
+        "Failed to retrieve created fighter after save",
+      );
     }
 
-    return this.toEntity(populated as unknown as PopulatedFighterDocument);
+    return this.toEntity(populated);
   }
 
   async update(id: string, entity: Partial<Fighter>): Promise<Fighter | null> {
@@ -100,9 +97,7 @@ export class MongooseFighterRepository implements FighterRepository {
       .populate("competitorId")
       .populate("weightCategoryId")
       .exec();
-    return updated
-      ? this.toEntity(updated as unknown as PopulatedFighterDocument)
-      : null;
+    return updated ? this.toEntity(updated) : null;
   }
 
   async delete(id: string): Promise<boolean> {

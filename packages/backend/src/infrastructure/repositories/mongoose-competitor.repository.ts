@@ -1,9 +1,12 @@
-import { Injectable } from '@nestjs/common';
-import { InjectModel } from '@nestjs/mongoose';
-import { Model } from 'mongoose';
-import { CompetitorRepository } from '@/domain/repositories/competitor.repository';
-import { Competitor } from '@/domain/entities/competitor.entity';
-import { CompetitorSchema, CompetitorDocument } from '../database/schemas/competitor.schema';
+import { Injectable } from "@nestjs/common";
+import { InjectModel } from "@nestjs/mongoose";
+import { Model } from "mongoose";
+import { CompetitorRepository } from "@/domain/repositories/competitor.repository";
+import { Competitor } from "@/domain/entities/competitor.entity";
+import {
+  CompetitorSchema,
+  CompetitorDocument,
+} from "@/infrastructure/database/schemas/competitor.schema";
 
 @Injectable()
 export class MongooseCompetitorRepository implements CompetitorRepository {
@@ -28,7 +31,10 @@ export class MongooseCompetitorRepository implements CompetitorRepository {
     return this.toEntity(saved);
   }
 
-  async update(id: string, entity: Partial<Competitor>): Promise<Competitor | null> {
+  async update(
+    id: string,
+    entity: Partial<Competitor>,
+  ): Promise<Competitor | null> {
     const updated = await this.competitorModel
       .findByIdAndUpdate(id, entity, { new: true })
       .exec();

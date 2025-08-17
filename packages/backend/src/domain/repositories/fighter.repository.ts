@@ -1,4 +1,4 @@
-import { Fighter } from "../entities/fighter.entity";
+import { Fighter } from "@/domain/entities/fighter.entity";
 import { BaseRepository } from "./base.repository";
 
 export interface FighterRepository extends BaseRepository<Fighter> {

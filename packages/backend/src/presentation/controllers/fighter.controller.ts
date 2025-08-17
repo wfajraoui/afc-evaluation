@@ -12,12 +12,15 @@ import {
   Query,
   Req,
 } from "@nestjs/common";
-import { Request } from 'express';
+import { Request } from "express";
 import { FileInterceptor } from "@nestjs/platform-express";
 import { diskStorage } from "multer";
 import { extname } from "path";
 import { v4 as uuidv4 } from "uuid";
-import { FIGHTER_REPOSITORY, FighterRepository } from "@/domain/repositories/fighter.repository";
+import {
+  FIGHTER_REPOSITORY,
+  FighterRepository,
+} from "@/domain/repositories/fighter.repository";
 import { CreateFighterDto } from "@/application/dtos/create-fighter.dto";
 import { UpdateFighterDto } from "@/application/dtos/update-fighter.dto";
 import {
@@ -54,16 +57,22 @@ export class FighterController {
     @Req() req: Request,
     @UploadedFile() file?: Express.Multer.File,
   ) {
-    const baseUrl = `${req.protocol}://${req.get('host')}`;
-    const photoUrl = file ? buildFileUrl(`/uploads/fighters/${file.filename}`, baseUrl) : undefined;
-    const createFighterUseCase = new CreateFighterUseCase(this.fighterRepository);
+    const baseUrl = `${req.protocol}://${req.get("host")}`;
+    const photoUrl = file
+      ? buildFileUrl(`/uploads/fighters/${file.filename}`, baseUrl)
+      : undefined;
+    const createFighterUseCase = new CreateFighterUseCase(
+      this.fighterRepository,
+    );
     return createFighterUseCase.execute(createFighterDto, photoUrl);
   }
 
   @Get()
-  findAll(@Query('search') keyword?: string) {
+  findAll(@Query("search") keyword?: string) {
     if (keyword) {
-      const searchFightersUseCase = new SearchFightersUseCase(this.fighterRepository);
+      const searchFightersUseCase = new SearchFightersUseCase(
+        this.fighterRepository,
+      );
       return searchFightersUseCase.execute(keyword);
     }
     const getFightersUseCase = new GetFightersUseCase(this.fighterRepository);
@@ -72,7 +81,9 @@ export class FighterController {
 
   @Get(":id")
   findOne(@Param("id") id: string) {
-    const getFighterByIdUseCase = new GetFighterByIdUseCase(this.fighterRepository);
+    const getFighterByIdUseCase = new GetFighterByIdUseCase(
+      this.fighterRepository,
+    );
     return getFighterByIdUseCase.execute(id);
   }
 
@@ -94,15 +105,21 @@ export class FighterController {
     @Req() req: Request,
     @UploadedFile() file?: Express.Multer.File,
   ) {
-    const baseUrl = `${req.protocol}://${req.get('host')}`;
-    const photoUrl = file ? buildFileUrl(`/uploads/fighters/${file.filename}`, baseUrl) : undefined;
-    const updateFighterUseCase = new UpdateFighterUseCase(this.fighterRepository);
+    const baseUrl = `${req.protocol}://${req.get("host")}`;
+    const photoUrl = file
+      ? buildFileUrl(`/uploads/fighters/${file.filename}`, baseUrl)
+      : undefined;
+    const updateFighterUseCase = new UpdateFighterUseCase(
+      this.fighterRepository,
+    );
     return updateFighterUseCase.execute(id, updateFighterDto, photoUrl);
   }
 
   @Delete(":id")
   remove(@Param("id") id: string) {
-    const deleteFighterUseCase = new DeleteFighterUseCase(this.fighterRepository);
+    const deleteFighterUseCase = new DeleteFighterUseCase(
+      this.fighterRepository,
+    );
     return deleteFighterUseCase.execute(id);
   }
 }

@@ -1,4 +1,5 @@
 import { FighterRepository } from '@/domain/repositories/fighter.repository';
+import { FighterNotFoundError } from '@/domain/exceptions/fighter.exceptions';
 
 export class DeleteFighterUseCase {
   constructor(
@@ -9,7 +10,7 @@ export class DeleteFighterUseCase {
     const deleted = await this.fighterRepository.delete(id);
     
     if (!deleted) {
-      throw new Error(`Fighter with ID ${id} not found`);
+      throw new FighterNotFoundError(id);
     }
   }
 }

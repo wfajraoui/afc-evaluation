@@ -1,6 +1,7 @@
 import { Module } from "@nestjs/common";
 import { ConfigModule } from "@nestjs/config";
 import { ServeStaticModule } from "@nestjs/serve-static";
+import { APP_FILTER } from "@nestjs/core";
 import { join } from "path";
 import { DatabaseModule } from "./infrastructure/database/database.module";
 import { FighterModule } from "./presentation/modules/fighter.module";
@@ -8,6 +9,7 @@ import { EvaluationModule } from "./presentation/modules/evaluation.module";
 import { GradeModule } from "./presentation/modules/grade.module";
 import { CompetitorModule } from "./presentation/modules/competitor.module";
 import { WeightCategoryModule } from "./presentation/modules/weight-category.module";
+import { DomainExceptionFilter } from "./infrastructure/filters/domain-exception.filter";
 
 @Module({
   imports: [
@@ -24,6 +26,12 @@ import { WeightCategoryModule } from "./presentation/modules/weight-category.mod
     GradeModule,
     CompetitorModule,
     WeightCategoryModule,
+  ],
+  providers: [
+    {
+      provide: APP_FILTER,
+      useClass: DomainExceptionFilter,
+    },
   ],
 })
 export class AppModule {}

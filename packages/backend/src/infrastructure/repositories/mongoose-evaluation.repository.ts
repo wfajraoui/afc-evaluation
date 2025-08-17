@@ -6,7 +6,7 @@ import { Evaluation } from "@/domain/entities/evaluation.entity";
 import {
   EvaluationSchema,
   EvaluationDocument,
-} from "../database/schemas/evaluation.schema";
+} from "@/infrastructure/database/schemas/evaluation.schema";
 
 @Injectable()
 export class MongooseEvaluationRepository implements EvaluationRepository {

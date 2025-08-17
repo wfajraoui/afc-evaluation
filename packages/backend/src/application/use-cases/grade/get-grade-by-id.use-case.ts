@@ -1,6 +1,7 @@
-import { Injectable, Inject, NotFoundException } from '@nestjs/common';
+import { Injectable, Inject } from '@nestjs/common';
 import { GRADE_REPOSITORY, GradeRepository } from '@/domain/repositories/grade.repository';
 import { Grade } from '@/domain/entities/grade.entity';
+import { GradeNotFoundError } from '@/domain/exceptions/grade.exceptions';
 
 @Injectable()
 export class GetGradeByIdUseCase {
@@ -13,7 +14,7 @@ export class GetGradeByIdUseCase {
     const grade = await this.gradeRepository.findById(id);
     
     if (!grade) {
-      throw new NotFoundException(`Grade with ID ${id} not found`);
+      throw new GradeNotFoundError(id);
     }
 
     return grade;

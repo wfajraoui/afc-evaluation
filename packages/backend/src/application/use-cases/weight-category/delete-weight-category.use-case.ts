@@ -1,4 +1,5 @@
 import { WeightCategoryRepository } from '@/domain/repositories/weight-category.repository';
+import { WeightCategoryNotFoundError } from '@/domain/exceptions/weight-category.exceptions';
 
 export class DeleteWeightCategoryUseCase {
   constructor(
@@ -9,7 +10,7 @@ export class DeleteWeightCategoryUseCase {
     const deleted = await this.weightCategoryRepository.delete(id);
     
     if (!deleted) {
-      throw new Error(`Weight category with ID ${id} not found`);
+      throw new WeightCategoryNotFoundError(id);
     }
   }
 }
