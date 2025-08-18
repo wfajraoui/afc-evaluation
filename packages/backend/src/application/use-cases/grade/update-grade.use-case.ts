@@ -1,23 +1,25 @@
-import { Injectable, Inject } from '@nestjs/common';
-import { GRADE_REPOSITORY, GradeRepository } from '@/domain/repositories/grade.repository';
+import { GradeRepository } from '@/domain/repositories/grade.repository';
 import { Grade } from '@/domain/entities/grade.entity';
-import { UpdateGradeDto } from '@/application/dtos/update-grade.dto';
+import { UpdateGradeCommand } from '@/application/commands/grade';
 import { GradeNotFoundError } from '@/domain/exceptions/grade.exceptions';
 
-@Injectable()
 export class UpdateGradeUseCase {
   constructor(
-    @Inject(GRADE_REPOSITORY)
     private readonly gradeRepository: GradeRepository,
   ) {}
 
-  async execute(id: string, dto: UpdateGradeDto): Promise<Grade> {
-    const updatedGrade = await this.gradeRepository.update(id, dto);
+  async execute(id: string, command: UpdateGradeCommand): Promise<Grade> {
+    const existingGrade = await this.gradeRepository.findById(id);
     
-    if (!updatedGrade) {
+    if (!existingGrade) {
       throw new GradeNotFoundError(id);
     }
 
-    return updatedGrade;
+    const updatedGrade = new Grade({
+      ...existingGrade,
+      name: command.name ?? existingGrade.name,
+    });
+
+    return await this.gradeRepository.save(updatedGrade);
   }
 }

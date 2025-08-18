@@ -21,8 +21,24 @@ import {
   FIGHTER_REPOSITORY,
   FighterRepository,
 } from "@/domain/repositories/fighter.repository";
-import { CreateFighterDto } from "@/application/dtos/create-fighter.dto";
-import { UpdateFighterDto } from "@/application/dtos/update-fighter.dto";
+import {
+  GRADE_REPOSITORY,
+  GradeRepository,
+} from "@/domain/repositories/grade.repository";
+import {
+  COMPETITOR_REPOSITORY,
+  CompetitorRepository,
+} from "@/domain/repositories/competitor.repository";
+import {
+  WEIGHT_CATEGORY_REPOSITORY,
+  WeightCategoryRepository,
+} from "@/domain/repositories/weight-category.repository";
+import { CreateFighterDto } from "@/presentation/dtos/create-fighter.dto";
+import { UpdateFighterDto } from "@/presentation/dtos/update-fighter.dto";
+import {
+  CreateFighterCommand,
+  UpdateFighterCommand,
+} from "@/application/commands/fighter";
 import {
   CreateFighterUseCase,
   GetFighterByIdUseCase,
@@ -37,6 +53,12 @@ export class FighterController {
   constructor(
     @Inject(FIGHTER_REPOSITORY)
     private readonly fighterRepository: FighterRepository,
+    @Inject(GRADE_REPOSITORY)
+    private readonly gradeRepository: GradeRepository,
+    @Inject(COMPETITOR_REPOSITORY)
+    private readonly competitorRepository: CompetitorRepository,
+    @Inject(WEIGHT_CATEGORY_REPOSITORY)
+    private readonly weightCategoryRepository: WeightCategoryRepository,
   ) {}
 
   @Post()
@@ -60,10 +82,27 @@ export class FighterController {
     const photoUrl = file
       ? buildFileUrl(`/uploads/fighters/${file.filename}`, baseUrl)
       : undefined;
+
+    const command: CreateFighterCommand = {
+      firstName: createFighterDto.firstName,
+      lastName: createFighterDto.lastName,
+      birthDate: new Date(createFighterDto.birthDate),
+      photoUrl,
+      gender: createFighterDto.gender,
+      palmares: createFighterDto.palmares,
+      gradeId: createFighterDto.gradeId,
+      competitorId: createFighterDto.competitorId,
+      weightCategoryId: createFighterDto.weightCategoryId,
+      documentsUpToDate: createFighterDto.documentsUpToDate,
+    };
+
     const createFighterUseCase = new CreateFighterUseCase(
       this.fighterRepository,
+      this.gradeRepository,
+      this.competitorRepository,
+      this.weightCategoryRepository,
     );
-    return createFighterUseCase.execute(createFighterDto, photoUrl);
+    return createFighterUseCase.execute(command);
   }
 
   @Get()
@@ -114,10 +153,39 @@ export class FighterController {
     const photoUrl = file
       ? buildFileUrl(`/uploads/fighters/${file.filename}`, baseUrl)
       : undefined;
+
+    const command: UpdateFighterCommand = {
+      ...(updateFighterDto.firstName && {
+        firstName: updateFighterDto.firstName,
+      }),
+      ...(updateFighterDto.lastName && { lastName: updateFighterDto.lastName }),
+      ...(updateFighterDto.birthDate && {
+        birthDate: new Date(updateFighterDto.birthDate),
+      }),
+      ...(photoUrl && { photoUrl }),
+      ...(updateFighterDto.gender && { gender: updateFighterDto.gender }),
+      ...(updateFighterDto.palmares !== undefined && {
+        palmares: updateFighterDto.palmares,
+      }),
+      ...(updateFighterDto.gradeId && { gradeId: updateFighterDto.gradeId }),
+      ...(updateFighterDto.competitorId && {
+        competitorId: updateFighterDto.competitorId,
+      }),
+      ...(updateFighterDto.weightCategoryId && {
+        weightCategoryId: updateFighterDto.weightCategoryId,
+      }),
+      ...(updateFighterDto.documentsUpToDate !== undefined && {
+        documentsUpToDate: updateFighterDto.documentsUpToDate,
+      }),
+    };
+
     const updateFighterUseCase = new UpdateFighterUseCase(
       this.fighterRepository,
+      this.gradeRepository,
+      this.competitorRepository,
+      this.weightCategoryRepository,
     );
-    return updateFighterUseCase.execute(id, updateFighterDto, photoUrl);
+    return updateFighterUseCase.execute(id, command);
   }
 
   @Delete(":id")

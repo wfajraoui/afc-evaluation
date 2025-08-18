@@ -1,16 +1,16 @@
-import { Injectable, Inject } from '@nestjs/common';
-import { GRADE_REPOSITORY, GradeRepository } from '@/domain/repositories/grade.repository';
+import { GradeRepository } from '@/domain/repositories/grade.repository';
 import { Grade } from '@/domain/entities/grade.entity';
-import { CreateGradeDto } from '@/application/dtos/create-grade.dto';
+import { CreateGradeCommand } from '@/application/commands/grade';
 
-@Injectable()
 export class CreateGradeUseCase {
   constructor(
-    @Inject(GRADE_REPOSITORY)
     private readonly gradeRepository: GradeRepository,
   ) {}
 
-  async execute(dto: CreateGradeDto): Promise<Grade> {
-    return await this.gradeRepository.create(dto);
+  async execute(command: CreateGradeCommand): Promise<Grade> {
+    const grade = new Grade({
+      name: command.name,
+    });
+    return await this.gradeRepository.save(grade);
   }
 }

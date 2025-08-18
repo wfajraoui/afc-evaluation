@@ -1,6 +1,6 @@
 import { WeightCategoryRepository } from '@/domain/repositories/weight-category.repository';
 import { WeightCategory } from '@/domain/entities/weight-category.entity';
-import { UpdateWeightCategoryDto } from '@/application/dtos/update-weight-category.dto';
+import { UpdateWeightCategoryCommand } from '@/application/commands/weight-category';
 import { WeightCategoryNotFoundError } from '@/domain/exceptions/weight-category.exceptions';
 
 export class UpdateWeightCategoryUseCase {
@@ -8,13 +8,18 @@ export class UpdateWeightCategoryUseCase {
     private readonly weightCategoryRepository: WeightCategoryRepository,
   ) {}
 
-  async execute(id: string, dto: UpdateWeightCategoryDto): Promise<WeightCategory> {
-    const updatedWeightCategory = await this.weightCategoryRepository.update(id, dto);
+  async execute(id: string, command: UpdateWeightCategoryCommand): Promise<WeightCategory> {
+    const existingWeightCategory = await this.weightCategoryRepository.findById(id);
     
-    if (!updatedWeightCategory) {
+    if (!existingWeightCategory) {
       throw new WeightCategoryNotFoundError(id);
     }
 
-    return updatedWeightCategory;
+    const updatedWeightCategory = new WeightCategory({
+      ...existingWeightCategory,
+      name: command.name ?? existingWeightCategory.name,
+    });
+
+    return await this.weightCategoryRepository.save(updatedWeightCategory);
   }
 }

@@ -24,7 +24,6 @@ const GradePage = () => {
   const [editingGrade, setEditingGrade] = useState<Grade | undefined>();
   const queryClient = useQueryClient();
 
-  // Fetch grades using TanStack Query
   const { data: grades = [], isLoading, error } = useQuery({
     queryKey: ['grades'],
     queryFn: async () => {
@@ -33,7 +32,6 @@ const GradePage = () => {
     },
   });
 
-  // Mutation for creating/updating grades
   const saveGradeMutation = useMutation({
     mutationFn: async (data: { name: string }) => {
       if (editingGrade) {
@@ -54,7 +52,6 @@ const GradePage = () => {
     },
   });
 
-  // Mutation for deleting grades
   const deleteGradeMutation = useMutation({
     mutationFn: (id: string) => gradeApi.delete(id),
     onSuccess: () => {

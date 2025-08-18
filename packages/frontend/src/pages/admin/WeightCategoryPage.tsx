@@ -24,7 +24,6 @@ const WeightCategoryPage = () => {
   const [editingCategory, setEditingCategory] = useState<WeightCategory | undefined>();
   const queryClient = useQueryClient();
 
-  // Fetch weight categories using TanStack Query
   const { data: weightCategories = [], isLoading, error } = useQuery({
     queryKey: ['weight-categories'],
     queryFn: async () => {
@@ -33,7 +32,6 @@ const WeightCategoryPage = () => {
     },
   });
 
-  // Mutation for creating/updating weight categories
   const saveWeightCategoryMutation = useMutation({
     mutationFn: async (data: { name: string }) => {
       if (editingCategory) {
@@ -54,7 +52,6 @@ const WeightCategoryPage = () => {
     },
   });
 
-  // Mutation for deleting weight categories
   const deleteWeightCategoryMutation = useMutation({
     mutationFn: (id: string) => weightCategoryApi.delete(id),
     onSuccess: () => {

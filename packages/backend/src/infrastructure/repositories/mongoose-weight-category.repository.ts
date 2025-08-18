@@ -27,20 +27,32 @@ export class MongooseWeightCategoryRepository
     return category ? this.toEntity(category) : null;
   }
 
-  async create(entity: Partial<WeightCategory>): Promise<WeightCategory> {
-    const created = new this.weightCategoryModel(entity);
-    const saved = await created.save();
-    return this.toEntity(saved);
-  }
+  async save(entity: WeightCategory): Promise<WeightCategory> {
+    if (entity.id) {
+      const updated = await this.weightCategoryModel
+        .findByIdAndUpdate(
+          entity.id,
+          {
+            name: entity.name,
+          },
+          { new: true },
+        )
+        .exec();
 
-  async update(
-    id: string,
-    entity: Partial<WeightCategory>,
-  ): Promise<WeightCategory | null> {
-    const updated = await this.weightCategoryModel
-      .findByIdAndUpdate(id, entity, { new: true })
-      .exec();
-    return updated ? this.toEntity(updated) : null;
+      if (!updated) {
+        throw new Error(
+          `Failed to update weight category with id ${entity.id}`,
+        );
+      }
+
+      return this.toEntity(updated);
+    } else {
+      const created = new this.weightCategoryModel({
+        name: entity.name,
+      });
+      const saved = await created.save();
+      return this.toEntity(saved);
+    }
   }
 
   async delete(id: string): Promise<boolean> {

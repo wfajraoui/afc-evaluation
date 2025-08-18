@@ -1,13 +1,23 @@
 import { EvaluationRepository } from '@/domain/repositories/evaluation.repository';
 import { Evaluation } from '@/domain/entities/evaluation.entity';
-import { CreateEvaluationDto } from '@/application/dtos/create-evaluation.dto';
+import { CreateEvaluationCommand } from '@/application/commands/evaluation';
 
 export class CreateEvaluationUseCase {
   constructor(
     private readonly evaluationRepository: EvaluationRepository,
   ) {}
 
-  async execute(dto: CreateEvaluationDto): Promise<Evaluation> {
-    return await this.evaluationRepository.create(dto);
+  async execute(command: CreateEvaluationCommand): Promise<Evaluation> {
+    const evaluation = new Evaluation({
+      fighterId: command.fighterId,
+      technicalSkills: command.technicalSkills,
+      physicalSkills: command.physicalSkills,
+      mentalBehavioralSkills: command.mentalBehavioralSkills,
+      strategicSkills: command.strategicSkills,
+      weightRegularity: command.weightRegularity,
+      fightAptitude: command.fightAptitude,
+    });
+    
+    return await this.evaluationRepository.save(evaluation);
   }
 }

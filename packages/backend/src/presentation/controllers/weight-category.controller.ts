@@ -12,8 +12,8 @@ import {
   Delete,
   Inject,
 } from "@nestjs/common";
-import { CreateWeightCategoryDto } from "@/application/dtos/create-weight-category.dto";
-import { UpdateWeightCategoryDto } from "@/application/dtos/update-weight-category.dto";
+import { CreateWeightCategoryDto } from "@/presentation/dtos/create-weight-category.dto";
+import { UpdateWeightCategoryDto } from "@/presentation/dtos/update-weight-category.dto";
 import {
   CreateWeightCategoryUseCase,
   GetWeightCategoriesUseCase,

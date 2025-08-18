@@ -29,7 +29,6 @@ const EvaluationPage = () => {
   const [form] = Form.useForm();
   const queryClient = useQueryClient();
 
-  // Fetch fighter data
   const { data: fighter, isLoading: fighterLoading } = useQuery({
     queryKey: ['fighter', fighterId],
     queryFn: async () => {
@@ -40,7 +39,6 @@ const EvaluationPage = () => {
     enabled: !!fighterId,
   });
 
-  // Fetch existing evaluation
   const { data: evaluation, isLoading: evaluationLoading } = useQuery({
     queryKey: ['evaluation', fighterId],
     queryFn: async () => {
@@ -49,14 +47,12 @@ const EvaluationPage = () => {
         const response = await evaluationApi.getByFighterId(fighterId);
         return response.data;
       } catch (error) {
-        // No evaluation exists yet
         return null;
       }
     },
     enabled: !!fighterId,
   });
 
-  // Mutation for saving evaluation
   const saveEvaluationMutation = useMutation({
     mutationFn: async (evaluationData: Partial<Evaluation>) => {
       if (evaluation?.id) {
@@ -74,7 +70,6 @@ const EvaluationPage = () => {
     },
   });
 
-  // Load evaluation data into form when available
   useEffect(() => {
     if (evaluation) {
       form.setFieldsValue(evaluation);
@@ -85,19 +80,19 @@ const EvaluationPage = () => {
     if (data === null || data === undefined) {
       return undefined;
     }
-    
+
     if (typeof data !== 'object' || data instanceof Date) {
       return data;
     }
-    
+
     if (Array.isArray(data)) {
       const cleaned = data.map(cleanFormData).filter(item => item !== undefined);
       return cleaned.length > 0 ? cleaned : undefined;
     }
-    
+
     const cleaned: any = {};
     let hasValidFields = false;
-    
+
     for (const [key, value] of Object.entries(data)) {
       const cleanedValue = cleanFormData(value);
       if (cleanedValue !== undefined) {
@@ -105,7 +100,7 @@ const EvaluationPage = () => {
         hasValidFields = true;
       }
     }
-    
+
     return hasValidFields ? cleaned : undefined;
   };
 

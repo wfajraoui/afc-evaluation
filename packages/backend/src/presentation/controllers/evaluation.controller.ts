@@ -8,8 +8,8 @@ import {
   Delete,
   Inject,
 } from '@nestjs/common';
-import { CreateEvaluationDto } from '@/application/dtos/create-evaluation.dto';
-import { UpdateEvaluationDto } from '@/application/dtos/update-evaluation.dto';
+import { CreateEvaluationDto } from '@/presentation/dtos/create-evaluation.dto';
+import { UpdateEvaluationDto } from '@/presentation/dtos/update-evaluation.dto';
 import {
   EVALUATION_REPOSITORY,
   EvaluationRepository,

@@ -7,12 +7,18 @@ import {
   FighterSchema,
   FighterSchemaFactory,
 } from "@/infrastructure/database/schemas/fighter.schema";
+import { GradeModule } from "./grade.module";
+import { CompetitorModule } from "./competitor.module";
+import { WeightCategoryModule } from "./weight-category.module";
 
 @Module({
   imports: [
     MongooseModule.forFeature([
       { name: FighterSchema.name, schema: FighterSchemaFactory },
     ]),
+    GradeModule,
+    CompetitorModule,
+    WeightCategoryModule,
   ],
   controllers: [FighterController],
   providers: [

@@ -24,7 +24,6 @@ const CompetitorPage = () => {
   const [editingCompetitor, setEditingCompetitor] = useState<Competitor | undefined>();
   const queryClient = useQueryClient();
 
-  // Fetch competitors using TanStack Query
   const { data: competitors = [], isLoading, error } = useQuery({
     queryKey: ['competitors'],
     queryFn: async () => {
@@ -33,7 +32,6 @@ const CompetitorPage = () => {
     },
   });
 
-  // Mutation for creating/updating competitors
   const saveCompetitorMutation = useMutation({
     mutationFn: async (data: { name: string }) => {
       if (editingCompetitor) {
@@ -54,7 +52,6 @@ const CompetitorPage = () => {
     },
   });
 
-  // Mutation for deleting competitors
   const deleteCompetitorMutation = useMutation({
     mutationFn: (id: string) => competitorApi.delete(id),
     onSuccess: () => {

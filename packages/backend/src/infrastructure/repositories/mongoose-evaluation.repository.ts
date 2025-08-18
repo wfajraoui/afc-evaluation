@@ -30,23 +30,32 @@ export class MongooseEvaluationRepository implements EvaluationRepository {
     return evaluation ? this.toEntity(evaluation) : null;
   }
 
-  async create(entity: Partial<Evaluation>): Promise<Evaluation> {
-    const plainEntity = JSON.parse(JSON.stringify(entity));
-    const created = new this.evaluationModel(plainEntity);
-    const saved = await created.save();
-    return this.toEntity(saved);
-  }
+  async save(entity: Evaluation): Promise<Evaluation> {
+    const plainEntity = {
+      fighterId: entity.fighterId,
+      technicalSkills: entity.technicalSkills,
+      physicalSkills: entity.physicalSkills,
+      mentalBehavioralSkills: entity.mentalBehavioralSkills,
+      strategicSkills: entity.strategicSkills,
+      weightRegularity: entity.weightRegularity,
+      fightAptitude: entity.fightAptitude,
+    };
 
-  async update(
-    id: string,
-    entity: Partial<Evaluation>,
-  ): Promise<Evaluation | null> {
-    // Convert DTO class instances to plain objects
-    const plainEntity = JSON.parse(JSON.stringify(entity));
-    const updated = await this.evaluationModel
-      .findByIdAndUpdate(id, plainEntity, { new: true })
-      .exec();
-    return updated ? this.toEntity(updated) : null;
+    if (entity.id) {
+      const updated = await this.evaluationModel
+        .findByIdAndUpdate(entity.id, plainEntity, { new: true })
+        .exec();
+
+      if (!updated) {
+        throw new Error(`Failed to update evaluation with id ${entity.id}`);
+      }
+
+      return this.toEntity(updated);
+    } else {
+      const created = new this.evaluationModel(plainEntity);
+      const saved = await created.save();
+      return this.toEntity(saved);
+    }
   }
 
   async delete(id: string): Promise<boolean> {

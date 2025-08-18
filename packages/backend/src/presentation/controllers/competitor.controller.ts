@@ -8,8 +8,8 @@ import {
   Delete,
   Inject,
 } from '@nestjs/common';
-import { CreateCompetitorDto } from '@/application/dtos/create-competitor.dto';
-import { UpdateCompetitorDto } from '@/application/dtos/update-competitor.dto';
+import { CreateCompetitorDto } from '@/presentation/dtos/create-competitor.dto';
+import { UpdateCompetitorDto } from '@/presentation/dtos/update-competitor.dto';
 import {
   CreateCompetitorUseCase,
   GetCompetitorsUseCase,

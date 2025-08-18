@@ -36,7 +36,6 @@ const FighterModal: React.FC<FighterModalProps> = ({
   const [photoPreview, setPhotoPreview] = useState<string | undefined>();
   const [avatarInitial, setAvatarInitial] = useState<string>('P');
 
-  // Fetch data from APIs instead of mocked data
   const { data: grades = [], isLoading: gradesLoading } = useQuery({
     queryKey: ['grades'],
     queryFn: async () => {
@@ -171,8 +170,8 @@ const FighterModal: React.FC<FighterModalProps> = ({
             label="Prénom"
             rules={[{ required: true, message: 'Le prénom est obligatoire' }]}
           >
-            <Input 
-              placeholder="Prénom" 
+            <Input
+              placeholder="Prénom"
               onChange={(e) => setAvatarInitial(e.target.value?.charAt(0) || 'P')}
             />
           </Form.Item>

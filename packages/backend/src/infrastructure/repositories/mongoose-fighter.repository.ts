@@ -12,8 +12,6 @@ import { CompetitorDocument } from "@/infrastructure/database/schemas/competitor
 import { WeightCategoryDocument } from "@/infrastructure/database/schemas/weight-category.schema";
 import { FighterCreationFailedError } from "@/domain/exceptions/fighter.exceptions";
 import { PaginationOptions, PaginatedResult } from "@afc-evaluation/shared";
-import { CreateFighterDto } from "@/application/dtos/create-fighter.dto";
-import { UpdateFighterDto } from "@/application/dtos/update-fighter.dto";
 
 interface PopulatedFighterDocument
   extends Omit<
@@ -74,55 +72,83 @@ export class MongooseFighterRepository implements FighterRepository {
     return fighter ? this.toEntity(fighter) : null;
   }
 
-  async create(entity: CreateFighterDto): Promise<Fighter> {
-    const entityWithObjectIds: Omit<FighterSchema, "createdAt" | "updatedAt"> =
-      {
-        ...entity,
-        birthDate: new Date(entity.birthDate),
-        documentsUpToDate: entity.documentsUpToDate ?? false,
-        gradeId: new Types.ObjectId(entity.gradeId),
-        competitorId: new Types.ObjectId(entity.competitorId),
-        weightCategoryId: new Types.ObjectId(entity.weightCategoryId),
+  async save(entity: Fighter): Promise<Fighter> {
+    if (entity.id) {
+      const entityWithObjectIds: Partial<
+        Omit<FighterSchema, "createdAt" | "updatedAt">
+      > = {
+        firstName: entity.firstName,
+        lastName: entity.lastName,
+        birthDate: entity.birthDate,
+        photoUrl: entity.photoUrl,
+        gender: entity.gender,
+        palmares: entity.palmares,
+        documentsUpToDate: entity.documentsUpToDate,
+        gradeId: entity.grade?.id
+          ? new Types.ObjectId(entity.grade.id)
+          : undefined,
+        competitorId: entity.competitor?.id
+          ? new Types.ObjectId(entity.competitor.id)
+          : undefined,
+        weightCategoryId: entity.weightCategory?.id
+          ? new Types.ObjectId(entity.weightCategory.id)
+          : undefined,
       };
 
-    const created = new this.fighterModel(entityWithObjectIds);
-    const saved = await created.save();
-    const populated = await this.fighterModel
-      .findById<PopulatedFighterDocument>(saved._id)
-      .populate("gradeId")
-      .populate("competitorId")
-      .populate("weightCategoryId")
-      .exec();
+      const updated = await this.fighterModel
+        .findByIdAndUpdate<PopulatedFighterDocument>(
+          entity.id,
+          entityWithObjectIds,
+          {
+            new: true,
+          },
+        )
+        .populate("gradeId")
+        .populate("competitorId")
+        .populate("weightCategoryId")
+        .exec();
 
-    if (!populated) {
-      throw new FighterCreationFailedError(
-        "Failed to retrieve created fighter after save",
-      );
+      if (!updated) {
+        throw new FighterCreationFailedError(
+          `Failed to update fighter with id ${entity.id}`,
+        );
+      }
+
+      return this.toEntity(updated);
+    } else {
+      const entityWithObjectIds: Omit<
+        FighterSchema,
+        "createdAt" | "updatedAt"
+      > = {
+        firstName: entity.firstName,
+        lastName: entity.lastName,
+        birthDate: entity.birthDate,
+        photoUrl: entity.photoUrl,
+        gender: entity.gender,
+        palmares: entity.palmares,
+        documentsUpToDate: entity.documentsUpToDate ?? false,
+        gradeId: new Types.ObjectId(entity.grade.id),
+        competitorId: new Types.ObjectId(entity.competitor.id),
+        weightCategoryId: new Types.ObjectId(entity.weightCategory.id),
+      };
+
+      const created = new this.fighterModel(entityWithObjectIds);
+      const saved = await created.save();
+      const populated = await this.fighterModel
+        .findById<PopulatedFighterDocument>(saved._id)
+        .populate("gradeId")
+        .populate("competitorId")
+        .populate("weightCategoryId")
+        .exec();
+
+      if (!populated) {
+        throw new FighterCreationFailedError(
+          "Failed to retrieve created fighter after save",
+        );
+      }
+
+      return this.toEntity(populated);
     }
-
-    return this.toEntity(populated);
-  }
-
-  async update(id: string, entity: UpdateFighterDto): Promise<Fighter | null> {
-    const entityWithObjectIds: Partial<
-      Omit<FighterSchema, "createdAt" | "updatedAt">
-    > = {
-      ...entity,
-      birthDate: entity.birthDate ? new Date(entity.birthDate) : undefined,
-      gradeId: new Types.ObjectId(entity.gradeId),
-      competitorId: new Types.ObjectId(entity.competitorId),
-      weightCategoryId: new Types.ObjectId(entity.weightCategoryId),
-    };
-
-    const updated = await this.fighterModel
-      .findByIdAndUpdate<PopulatedFighterDocument>(id, entityWithObjectIds, {
-        new: true,
-      })
-      .populate("gradeId")
-      .populate("competitorId")
-      .populate("weightCategoryId")
-      .exec();
-    return updated ? this.toEntity(updated) : null;
   }
 
   async delete(id: string): Promise<boolean> {
@@ -169,7 +195,6 @@ export class MongooseFighterRepository implements FighterRepository {
     options: PaginationOptions,
     keyword?: string,
   ): Promise<PaginatedResult<Fighter>> {
-    // Default pagination options
     const { page = 1, limit = 10 } = options || {};
     const skip = (page - 1) * limit;
 

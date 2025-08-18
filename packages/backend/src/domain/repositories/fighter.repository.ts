@@ -1,10 +1,8 @@
 import { Fighter } from "@/domain/entities/fighter.entity";
 import { BaseRepository } from "./base.repository";
 import { PaginationOptions, PaginatedResult } from "@afc-evaluation/shared";
-import { CreateFighterDto } from "@/application/dtos/create-fighter.dto";
-import { UpdateFighterDto } from "@/application/dtos/update-fighter.dto";
 
-export interface FighterRepository extends BaseRepository<Fighter, CreateFighterDto, UpdateFighterDto> {
+export interface FighterRepository extends BaseRepository<Fighter> {
   findWithPopulatedFields(): Promise<Fighter[]>;
   findByIdWithPopulatedFields(id: string): Promise<Fighter | null>;
   searchPaginated(

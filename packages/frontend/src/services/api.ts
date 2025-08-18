@@ -1,15 +1,14 @@
 import axios from 'axios';
-import { 
-  Fighter, 
-  Grade, 
-  Competitor, 
-  WeightCategory, 
+import {
+  Fighter,
+  Grade,
+  Competitor,
+  WeightCategory,
   Evaluation,
   PaginatedResult,
-  PaginationParams 
+  PaginationParams
 } from '@afc-evaluation/shared';
 
-// Use environment variable for API URL, fallback to development proxy
 const API_BASE_URL = import.meta.env.VITE_API_URL || '/api/v1';
 
 const api = axios.create({
@@ -19,7 +18,6 @@ const api = axios.create({
   },
 });
 
-// Grades API
 export const gradeApi = {
   getAll: () => api.get<Grade[]>('/grades'),
   getById: (id: string) => api.get<Grade>(`/grades/${id}`),
@@ -28,7 +26,6 @@ export const gradeApi = {
   delete: (id: string) => api.delete(`/grades/${id}`),
 };
 
-// Competitors API
 export const competitorApi = {
   getAll: () => api.get<Competitor[]>('/competitors'),
   getById: (id: string) => api.get<Competitor>(`/competitors/${id}`),
@@ -37,7 +34,6 @@ export const competitorApi = {
   delete: (id: string) => api.delete(`/competitors/${id}`),
 };
 
-// Weight Categories API
 export const weightCategoryApi = {
   getAll: () => api.get<WeightCategory[]>('/weight-categories'),
   getById: (id: string) => api.get<WeightCategory>(`/weight-categories/${id}`),
@@ -46,14 +42,13 @@ export const weightCategoryApi = {
   delete: (id: string) => api.delete(`/weight-categories/${id}`),
 };
 
-// Fighters API
 export const fighterApi = {
   getAll: (params?: PaginationParams) => {
     const searchParams = new URLSearchParams();
     if (params?.search) searchParams.append('search', params.search);
     if (params?.page) searchParams.append('page', params.page.toString());
     if (params?.limit) searchParams.append('limit', params.limit.toString());
-    
+
     const queryString = searchParams.toString();
     return api.get<PaginatedResult<Fighter>>(`/fighters${queryString ? `?${queryString}` : ''}`);
   },
@@ -67,7 +62,6 @@ export const fighterApi = {
   delete: (id: string) => api.delete(`/fighters/${id}`),
 };
 
-// Evaluations API
 export const evaluationApi = {
   getAll: () => api.get<Evaluation[]>('/evaluations'),
   getById: (id: string) => api.get<Evaluation>(`/evaluations/${id}`),

@@ -25,20 +25,30 @@ export class MongooseCompetitorRepository implements CompetitorRepository {
     return competitor ? this.toEntity(competitor) : null;
   }
 
-  async create(entity: Partial<Competitor>): Promise<Competitor> {
-    const created = new this.competitorModel(entity);
-    const saved = await created.save();
-    return this.toEntity(saved);
-  }
+  async save(entity: Competitor): Promise<Competitor> {
+    if (entity.id) {
+      const updated = await this.competitorModel
+        .findByIdAndUpdate(
+          entity.id,
+          {
+            name: entity.name,
+          },
+          { new: true },
+        )
+        .exec();
 
-  async update(
-    id: string,
-    entity: Partial<Competitor>,
-  ): Promise<Competitor | null> {
-    const updated = await this.competitorModel
-      .findByIdAndUpdate(id, entity, { new: true })
-      .exec();
-    return updated ? this.toEntity(updated) : null;
+      if (!updated) {
+        throw new Error(`Failed to update competitor with id ${entity.id}`);
+      }
+
+      return this.toEntity(updated);
+    } else {
+      const created = new this.competitorModel({
+        name: entity.name,
+      });
+      const saved = await created.save();
+      return this.toEntity(saved);
+    }
   }
 
   async delete(id: string): Promise<boolean> {

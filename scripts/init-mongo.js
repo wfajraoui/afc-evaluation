@@ -1,14 +1,11 @@
-// MongoDB initialization script
 db = db.getSiblingDB('afc-evaluation');
 
-// Create collections
 db.createCollection('gradeschemas');
 db.createCollection('competitorschemas');
 db.createCollection('weightcategoryschemas');
 db.createCollection('fighterschemas');
 db.createCollection('evaluationschemas');
 
-// Insert Grades
 db.gradeschemas.insertMany([
   {
     name: 'NIVEAU 1 – DÉBUTANT',
@@ -37,7 +34,6 @@ db.gradeschemas.insertMany([
   }
 ]);
 
-// Insert Competitors
 db.competitorschemas.insertMany([
   {
     name: 'Amateur',
@@ -51,7 +47,6 @@ db.competitorschemas.insertMany([
   }
 ]);
 
-// Insert Weight Categories
 db.weightcategoryschemas.insertMany([
   {
     name: 'Strawweight Jusqu\'à 52,2 kg',
@@ -105,12 +100,10 @@ db.weightcategoryschemas.insertMany([
   }
 ]);
 
-// Get IDs for dummy fighters
 const grades = db.gradeschemas.find().toArray();
 const competitors = db.competitorschemas.find().toArray();
 const weightCategories = db.weightcategoryschemas.find().toArray();
 
-// Insert Dummy Fighters with placeholder images
 db.fighterschemas.insertMany([
   {
     firstName: 'Jean',

@@ -98,7 +98,6 @@ export interface Evaluation {
   updatedAt: Date;
 }
 
-// Pagination interfaces
 export interface PaginationOptions {
   page: number;
   limit: number;

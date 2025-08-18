@@ -278,7 +278,6 @@ const HomePage = () => {
             debouncedSearch(value); // Debounce URL update
           }}
           onSearch={(value) => {
-            // Handle enter key or search button click
             setInputValue(value);
             debouncedSearch(value);
           }}

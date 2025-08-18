@@ -1,16 +1,16 @@
-import { Injectable, Inject } from '@nestjs/common';
-import { COMPETITOR_REPOSITORY, CompetitorRepository } from '@/domain/repositories/competitor.repository';
+import { CompetitorRepository } from '@/domain/repositories/competitor.repository';
 import { Competitor } from '@/domain/entities/competitor.entity';
-import { CreateCompetitorDto } from '@/application/dtos/create-competitor.dto';
+import { CreateCompetitorCommand } from '@/application/commands/competitor';
 
-@Injectable()
 export class CreateCompetitorUseCase {
   constructor(
-    @Inject(COMPETITOR_REPOSITORY)
     private readonly competitorRepository: CompetitorRepository,
   ) {}
 
-  async execute(dto: CreateCompetitorDto): Promise<Competitor> {
-    return await this.competitorRepository.create(dto);
+  async execute(command: CreateCompetitorCommand): Promise<Competitor> {
+    const competitor = new Competitor({
+      name: command.name,
+    });
+    return await this.competitorRepository.save(competitor);
   }
 }

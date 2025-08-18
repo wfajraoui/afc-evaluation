@@ -8,8 +8,8 @@ import {
   Delete,
   Inject,
 } from '@nestjs/common';
-import { CreateGradeDto } from '@/application/dtos/create-grade.dto';
-import { UpdateGradeDto } from '@/application/dtos/update-grade.dto';
+import { CreateGradeDto } from '@/presentation/dtos/create-grade.dto';
+import { UpdateGradeDto } from '@/presentation/dtos/update-grade.dto';
 import {
   CreateGradeUseCase,
   GetGradesUseCase,

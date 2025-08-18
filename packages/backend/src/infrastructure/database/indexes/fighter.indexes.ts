@@ -19,7 +19,6 @@ export class FighterIndexes implements OnModuleInit {
 
   private async createIndexes() {
     try {
-      // Text index for full text search
       await this.fighterModel.collection.createIndex(
         {
           firstName: "text",
@@ -31,14 +30,12 @@ export class FighterIndexes implements OnModuleInit {
         },
       );
 
-      // Individual field indexes for faster queries
       await this.fighterModel.collection.createIndex({ firstName: 1 });
       await this.fighterModel.collection.createIndex({ lastName: 1 });
       await this.fighterModel.collection.createIndex({ gradeId: 1 });
       await this.fighterModel.collection.createIndex({ competitorId: 1 });
       await this.fighterModel.collection.createIndex({ weightCategoryId: 1 });
 
-      // Compound index for full name search
       await this.fighterModel.collection.createIndex({
         firstName: 1,
         lastName: 1,

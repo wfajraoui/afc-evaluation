@@ -17,3 +17,12 @@ export class FighterCreationFailedError extends DomainException {
     super(`Failed to create fighter${reason ? `: ${reason}` : ""}`);
   }
 }
+
+export class FighterUpdateFailedError extends DomainException {
+  readonly code = "FIGHTER_UPDATE_FAILED";
+  readonly statusCode = 500;
+
+  constructor(id: string, reason?: string) {
+    super(`Failed to update fighter with id ${id}${reason ? `: ${reason}` : ""}`);
+  }
+}
