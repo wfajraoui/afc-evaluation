@@ -36,8 +36,8 @@ export class FighterSchema {
   @Prop({ required: true, default: false })
   documentsUpToDate: boolean;
 
-  createdAt: Date;
-  updatedAt: Date;
+  createdAt?: Date;
+  updatedAt?: Date;
 }
 
 export const FighterSchemaFactory = SchemaFactory.createForClass(FighterSchema);

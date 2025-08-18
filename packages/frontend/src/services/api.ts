@@ -1,5 +1,13 @@
 import axios from 'axios';
-import { Fighter, Grade, Competitor, WeightCategory, Evaluation } from '@afc-evaluation/shared';
+import { 
+  Fighter, 
+  Grade, 
+  Competitor, 
+  WeightCategory, 
+  Evaluation,
+  PaginatedResult,
+  PaginationParams 
+} from '@afc-evaluation/shared';
 
 // Use environment variable for API URL, fallback to development proxy
 const API_BASE_URL = import.meta.env.VITE_API_URL || '/api/v1';
@@ -40,7 +48,15 @@ export const weightCategoryApi = {
 
 // Fighters API
 export const fighterApi = {
-  getAll: (search?: string) => api.get<Fighter[]>(`/fighters${search ? `?search=${encodeURIComponent(search)}` : ''}`),
+  getAll: (params?: PaginationParams) => {
+    const searchParams = new URLSearchParams();
+    if (params?.search) searchParams.append('search', params.search);
+    if (params?.page) searchParams.append('page', params.page.toString());
+    if (params?.limit) searchParams.append('limit', params.limit.toString());
+    
+    const queryString = searchParams.toString();
+    return api.get<PaginatedResult<Fighter>>(`/fighters${queryString ? `?${queryString}` : ''}`);
+  },
   getById: (id: string) => api.get<Fighter>(`/fighters/${id}`),
   create: (data: FormData) => api.post<Fighter>('/fighters', data, {
     headers: { 'Content-Type': 'multipart/form-data' },

@@ -97,3 +97,26 @@ export interface Evaluation {
   createdAt: Date;
   updatedAt: Date;
 }
+
+// Pagination interfaces
+export interface PaginationOptions {
+  page: number;
+  limit: number;
+  skip?: number;
+}
+
+export interface PaginatedResult<T> {
+  data: T[];
+  total: number;
+  page: number;
+  limit: number;
+  totalPages: number;
+  hasNext: boolean;
+  hasPrev: boolean;
+}
+
+export interface PaginationParams {
+  page?: number;
+  limit?: number;
+  search?: string;
+}

@@ -1,6 +1,6 @@
 import { Injectable } from "@nestjs/common";
 import { InjectModel } from "@nestjs/mongoose";
-import { Model } from "mongoose";
+import { Model, Types } from "mongoose";
 import { FighterRepository } from "@/domain/repositories/fighter.repository";
 import { Fighter } from "@/domain/entities/fighter.entity";
 import {
@@ -11,6 +11,9 @@ import { GradeDocument } from "@/infrastructure/database/schemas/grade.schema";
 import { CompetitorDocument } from "@/infrastructure/database/schemas/competitor.schema";
 import { WeightCategoryDocument } from "@/infrastructure/database/schemas/weight-category.schema";
 import { FighterCreationFailedError } from "@/domain/exceptions/fighter.exceptions";
+import { PaginationOptions, PaginatedResult } from "@afc-evaluation/shared";
+import { CreateFighterDto } from "@/application/dtos/create-fighter.dto";
+import { UpdateFighterDto } from "@/application/dtos/update-fighter.dto";
 
 interface PopulatedFighterDocument
   extends Omit<
@@ -71,8 +74,18 @@ export class MongooseFighterRepository implements FighterRepository {
     return fighter ? this.toEntity(fighter) : null;
   }
 
-  async create(entity: Partial<Fighter>): Promise<Fighter> {
-    const created = new this.fighterModel(entity);
+  async create(entity: CreateFighterDto): Promise<Fighter> {
+    const entityWithObjectIds: Omit<FighterSchema, "createdAt" | "updatedAt"> =
+      {
+        ...entity,
+        birthDate: new Date(entity.birthDate),
+        documentsUpToDate: entity.documentsUpToDate ?? false,
+        gradeId: new Types.ObjectId(entity.gradeId),
+        competitorId: new Types.ObjectId(entity.competitorId),
+        weightCategoryId: new Types.ObjectId(entity.weightCategoryId),
+      };
+
+    const created = new this.fighterModel(entityWithObjectIds);
     const saved = await created.save();
     const populated = await this.fighterModel
       .findById<PopulatedFighterDocument>(saved._id)
@@ -90,9 +103,21 @@ export class MongooseFighterRepository implements FighterRepository {
     return this.toEntity(populated);
   }
 
-  async update(id: string, entity: Partial<Fighter>): Promise<Fighter | null> {
+  async update(id: string, entity: UpdateFighterDto): Promise<Fighter | null> {
+    const entityWithObjectIds: Partial<
+      Omit<FighterSchema, "createdAt" | "updatedAt">
+    > = {
+      ...entity,
+      birthDate: entity.birthDate ? new Date(entity.birthDate) : undefined,
+      gradeId: new Types.ObjectId(entity.gradeId),
+      competitorId: new Types.ObjectId(entity.competitorId),
+      weightCategoryId: new Types.ObjectId(entity.weightCategoryId),
+    };
+
     const updated = await this.fighterModel
-      .findByIdAndUpdate<PopulatedFighterDocument>(id, entity, { new: true })
+      .findByIdAndUpdate<PopulatedFighterDocument>(id, entityWithObjectIds, {
+        new: true,
+      })
       .populate("gradeId")
       .populate("competitorId")
       .populate("weightCategoryId")
@@ -103,69 +128,6 @@ export class MongooseFighterRepository implements FighterRepository {
   async delete(id: string): Promise<boolean> {
     const result = await this.fighterModel.findByIdAndDelete(id).exec();
     return !!result;
-  }
-
-  async search(keyword: string): Promise<Fighter[]> {
-    const searchRegex = new RegExp(keyword, "i"); // Case-insensitive search
-
-    const fighters =
-      await this.fighterModel.aggregate<PopulatedFighterDocument>([
-        {
-          $lookup: {
-            from: "gradeschemas",
-            localField: "gradeId",
-            foreignField: "_id",
-            as: "grade",
-          },
-        },
-        {
-          $lookup: {
-            from: "competitorschemas",
-            localField: "competitorId",
-            foreignField: "_id",
-            as: "competitor",
-          },
-        },
-        {
-          $lookup: {
-            from: "weightcategoryschemas",
-            localField: "weightCategoryId",
-            foreignField: "_id",
-            as: "weightCategory",
-          },
-        },
-        {
-          $match: {
-            $or: [
-              { firstName: searchRegex },
-              { lastName: searchRegex },
-              { palmares: searchRegex },
-              { "grade.name": searchRegex },
-              { "competitor.name": searchRegex },
-              { "weightCategory.name": searchRegex },
-            ],
-          },
-        },
-        {
-          $addFields: {
-            gradeId: { $arrayElemAt: ["$grade", 0] },
-            competitorId: { $arrayElemAt: ["$competitor", 0] },
-            weightCategoryId: { $arrayElemAt: ["$weightCategory", 0] },
-          },
-        },
-        {
-          $project: {
-            grade: 0,
-            competitor: 0,
-            weightCategory: 0,
-          },
-        },
-      ]);
-
-    // Convert aggregation results to entities directly
-    return fighters.map((fighter) =>
-      this.toEntity(fighter as unknown as PopulatedFighterDocument),
-    );
   }
 
   private toEntity(doc: PopulatedFighterDocument): Fighter {
@@ -181,19 +143,19 @@ export class MongooseFighterRepository implements FighterRepository {
       createdAt: doc.createdAt,
       updatedAt: doc.updatedAt,
       grade: {
-        id: doc.gradeId._id.toString(),
+        id: doc.gradeId?._id?.toString(),
         name: doc.gradeId.name,
         createdAt: doc.gradeId.createdAt,
         updatedAt: doc.gradeId.updatedAt,
       },
       competitor: {
-        id: doc.competitorId._id.toString(),
+        id: doc.competitorId?._id?.toString(),
         name: doc.competitorId.name,
         createdAt: doc.competitorId.createdAt,
         updatedAt: doc.competitorId.updatedAt,
       },
       weightCategory: {
-        id: doc.weightCategoryId._id.toString(),
+        id: doc.weightCategoryId?._id?.toString(),
         name: doc.weightCategoryId.name,
         createdAt: doc.weightCategoryId.createdAt,
         updatedAt: doc.weightCategoryId.updatedAt,
@@ -201,5 +163,104 @@ export class MongooseFighterRepository implements FighterRepository {
     };
 
     return new Fighter(fighterData);
+  }
+
+  async searchPaginated(
+    options: PaginationOptions,
+    keyword?: string,
+  ): Promise<PaginatedResult<Fighter>> {
+    // Default pagination options
+    const { page = 1, limit = 10 } = options || {};
+    const skip = (page - 1) * limit;
+
+    let matchStages = [];
+
+    if (keyword && keyword.trim()) {
+      const searchRegex = new RegExp(keyword.trim(), "i");
+
+      matchStages = [
+        {
+          $match: {
+            $or: [
+              { firstName: searchRegex },
+              { lastName: searchRegex },
+              { palmares: searchRegex },
+              { "gradeId.name": searchRegex },
+              { "competitorId.name": searchRegex },
+              { "weightCategoryId.name": searchRegex },
+            ],
+          },
+        },
+      ];
+    }
+
+    const aggregationPipeline = [
+      {
+        $lookup: {
+          from: "gradeschemas",
+          localField: "gradeId",
+          foreignField: "_id",
+          as: "grade",
+        },
+      },
+      {
+        $lookup: {
+          from: "competitorschemas",
+          localField: "competitorId",
+          foreignField: "_id",
+          as: "competitor",
+        },
+      },
+      {
+        $lookup: {
+          from: "weightcategoryschemas",
+          localField: "weightCategoryId",
+          foreignField: "_id",
+          as: "weightCategory",
+        },
+      },
+      {
+        $addFields: {
+          gradeId: { $arrayElemAt: ["$grade", 0] },
+          competitorId: { $arrayElemAt: ["$competitor", 0] },
+          weightCategoryId: { $arrayElemAt: ["$weightCategory", 0] },
+        },
+      },
+      ...matchStages,
+      {
+        $project: {
+          grade: 0,
+          competitor: 0,
+          weightCategory: 0,
+        },
+      },
+    ];
+
+    const [fighters, totalCount] = await Promise.all([
+      this.fighterModel.aggregate<PopulatedFighterDocument>([
+        ...aggregationPipeline,
+        { $skip: skip },
+        { $limit: limit },
+      ]),
+      this.fighterModel
+        .aggregate([...aggregationPipeline, { $count: "total" }])
+        .then((result) => result[0]?.total || 0),
+    ]);
+
+    const data = fighters.map((fighter) =>
+      this.toEntity(fighter as unknown as PopulatedFighterDocument),
+    );
+
+    const totalPages = Math.ceil(totalCount / limit);
+
+    return {
+      data,
+      total: totalCount,
+      page,
+      limit,
+      totalPages,
+      hasNext: page < totalPages,
+      hasPrev: page > 1,
+    };
   }
 }

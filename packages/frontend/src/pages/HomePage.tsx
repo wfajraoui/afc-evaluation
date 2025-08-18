@@ -57,13 +57,20 @@ const HomePage = () => {
     };
   }, [debouncedSearch]);
 
-  const { data: fighters = [], isLoading, error, refetch } = useQuery({
-    queryKey: ['fighters', searchKeyword],
+  const { data: paginatedData, isLoading, error, refetch } = useQuery({
+    queryKey: ['fighters', searchKeyword, currentPage, pageSize],
     queryFn: async () => {
-      const response = await fighterApi.getAll(searchKeyword || undefined);
+      const response = await fighterApi.getAll({
+        search: searchKeyword || undefined,
+        page: currentPage,
+        limit: pageSize,
+      });
       return response.data;
     },
   });
+
+  const fighters = paginatedData?.data || [];
+  const total = paginatedData?.total || 0;
 
   if (error) {
     message.error('Erreur lors du chargement des fighters');
@@ -232,10 +239,6 @@ const HomePage = () => {
     }
   };
 
-  // Paginated data
-  const startIndex = (currentPage - 1) * pageSize;
-  const endIndex = startIndex + pageSize;
-  const paginatedFighters = fighters.slice(startIndex, endIndex);
 
   if (isLoading) {
     return (
@@ -285,7 +288,7 @@ const HomePage = () => {
 
       <Table
         columns={columns}
-        dataSource={paginatedFighters}
+        dataSource={fighters}
         rowKey="id"
         pagination={false}
         scroll={{ x: 1200 }}
@@ -295,7 +298,7 @@ const HomePage = () => {
         <Pagination
           current={currentPage}
           pageSize={pageSize}
-          total={fighters.length}
+          total={total}
           showSizeChanger
           showQuickJumper
           showTotal={(total, range) =>
@@ -303,7 +306,10 @@ const HomePage = () => {
           }
           onChange={(page, size) => {
             setCurrentPage(page);
-            setPageSize(size || 10);
+            if (size !== pageSize) {
+              setPageSize(size || 10);
+              setCurrentPage(1); // Reset to first page when changing page size
+            }
           }}
         />
       </div>

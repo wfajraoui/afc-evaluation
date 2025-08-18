@@ -25,7 +25,6 @@ import { CreateFighterDto } from "@/application/dtos/create-fighter.dto";
 import { UpdateFighterDto } from "@/application/dtos/update-fighter.dto";
 import {
   CreateFighterUseCase,
-  GetFightersUseCase,
   GetFighterByIdUseCase,
   UpdateFighterUseCase,
   DeleteFighterUseCase,
@@ -68,15 +67,21 @@ export class FighterController {
   }
 
   @Get()
-  findAll(@Query("search") keyword?: string) {
-    if (keyword) {
-      const searchFightersUseCase = new SearchFightersUseCase(
-        this.fighterRepository,
-      );
-      return searchFightersUseCase.execute(keyword);
-    }
-    const getFightersUseCase = new GetFightersUseCase(this.fighterRepository);
-    return getFightersUseCase.execute();
+  findAll(
+    @Query("search") keyword?: string,
+    @Query("page") page?: number,
+    @Query("limit") limit?: number,
+  ) {
+    const paginationOptions = {
+      page: page || 1,
+      limit: limit || 10,
+      skip: ((page || 1) - 1) * (limit || 10),
+    };
+
+    const searchFightersUseCase = new SearchFightersUseCase(
+      this.fighterRepository,
+    );
+    return searchFightersUseCase.execute(paginationOptions, keyword);
   }
 
   @Get(":id")

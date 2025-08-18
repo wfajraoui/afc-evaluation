@@ -10,7 +10,6 @@ export class CreateFighterUseCase {
   async execute(dto: CreateFighterDto, photoUrl?: string): Promise<Fighter> {
     const fighterData = {
       ...dto,
-      birthDate: new Date(dto.birthDate),
       photoUrl,
       documentsUpToDate: dto.documentsUpToDate || false,
     };
