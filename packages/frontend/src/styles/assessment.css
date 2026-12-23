@@ -1,0 +1,88 @@
+.fields {
+  display: grid;
+  grid-template-columns: repeat(auto-fit, minmax(min(100%, 190px), 1fr));
+  column-gap: 16px;
+}
+.fields > * {
+  min-width: 0;
+}
+.fields input[type='date'] {
+  max-width: 100%;
+  min-width: 0;
+}
+.skills {
+  margin-bottom: 18px;
+}
+.skills h2 {
+  border-left: 4px solid #128576;
+  padding-left: 12px;
+  margin: 6px 0 14px;
+}
+.criterion {
+  display: grid;
+  grid-template-columns: 1fr 320px 1fr;
+  gap: 14px;
+  align-items: center;
+  border-top: 1px solid #e9edf2;
+  padding: 16px 0;
+}
+.criterion > * {
+  min-width: 0;
+}
+.criterion .ant-form-item {
+  margin: 0;
+}
+.criterion .ant-radio-group {
+  display: flex;
+}
+.criterion .ant-radio-button-wrapper {
+  flex: 1;
+  text-align: center;
+  padding: 0 3px;
+  font-size: 14px;
+  white-space: nowrap;
+}
+.save-bar {
+  position: sticky;
+  bottom: 0;
+  background: #10233b;
+  color: #fff;
+  z-index: 5;
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: 8px;
+  padding: 12px 14px calc(12px + env(safe-area-inset-bottom));
+  border-radius: 14px 14px 0 0;
+  margin-top: 16px;
+  font-size: 13px;
+}
+.skills input {
+  scroll-margin-bottom: 100px;
+}
+@media (max-width: 900px) {
+  .criterion {
+    grid-template-columns: 1fr 320px;
+  }
+  .criterion > :last-child {
+    grid-column: 1/-1;
+  }
+}
+@media (max-width: 640px) {
+  .criterion {
+    grid-template-columns: 1fr;
+    gap: 10px;
+  }
+  .criterion .ant-radio-button-wrapper {
+    font-size: 13px;
+  }
+}
+.save-bar .ant-btn:disabled {
+  background: #324961;
+  color: #edf4fc;
+  border-color: #516982;
+}
+.save-bar .ant-btn:not(:disabled) {
+  background: #6ce4cd;
+  color: #10233b;
+}

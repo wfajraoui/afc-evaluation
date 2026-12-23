@@ -1,55 +1,123 @@
 @import 'antd/dist/reset.css';
+@import './styles/layout.css';
+@import './styles/assessment.css';
 
 body {
   margin: 0;
-  font-family: -apple-system, BlinkMacSystemFont, 'Segoe UI', 'Roboto', 'Oxygen',
-    'Ubuntu', 'Cantarell', 'Fira Sans', 'Droid Sans', 'Helvetica Neue',
-    sans-serif;
+  font-family:
+    -apple-system, BlinkMacSystemFont, 'Segoe UI', 'Roboto', 'Oxygen', 'Ubuntu', 'Cantarell',
+    'Fira Sans', 'Droid Sans', 'Helvetica Neue', sans-serif;
   -webkit-font-smoothing: antialiased;
   -moz-osx-font-smoothing: grayscale;
 }
 
-.page-container {
-  padding: 24px;
+.pulse-nav,
+.team-title,
+.team-tools,
+.team-list article {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: 12px;
 }
-
-.page-header {
-  background: #fff;
-  padding: 16px 24px;
-  margin-bottom: 24px;
-  border-radius: 6px;
-  box-shadow: 0 1px 3px rgba(0, 0, 0, 0.1);
+.pulse-nav {
+  background: #10233b;
+  min-height: 64px;
+  padding: 12px clamp(12px, 4vw, 54px);
+  flex-wrap: wrap;
 }
-
-.fighter-photo {
-  width: 150px;
-  height: 150px;
-  object-fit: cover;
-  border-radius: 8px;
+.pulse-nav a,
+.pulse-nav button.ant-btn-text {
+  color: white;
 }
-.pulse-nav,.team-title,.team-tools,.team-list article{display:flex;align-items:center;justify-content:space-between;gap:12px}
-.pulse-nav{background:#10233b;min-height:64px;padding:12px clamp(12px,4vw,54px);flex-wrap:wrap}
-.pulse-nav a,.pulse-nav button.ant-btn-text{color:white}
-.pulse-nav .pulse-logo{font-size:21px;font-weight:800;letter-spacing:-.7px;margin-right:auto}
-.pulse-logo span{color:#61e1c7}
-.pulse-nav .ant-btn{margin-right:0!important}
-.team-page{width:min(920px,94%);margin:32px auto;color:#142942}
-.team-title h1{font-size:clamp(22px,4vw,32px);letter-spacing:-.7px;margin:0}
-.team-page p{line-height:1.6;color:#506077;margin:10px 0 22px}
-.team-stats{display:grid;grid-template-columns:repeat(3,1fr);gap:10px;margin-bottom:16px}
-.team-stats div,.team-list{background:white;border:1px solid #dfe6ed;border-radius:14px;padding:16px}
-.team-stats b{display:block;font-size:26px;margin-bottom:4px}
-.team-tools{margin:24px 0 12px}
-.team-page .ant-select{min-width:170px}
-.team-list{padding:0;overflow:hidden}
-.team-list article{padding:18px;flex-wrap:wrap;overflow-wrap:anywhere}
-.team-list article+article{border-top:1px solid #e8edf2}
-.team-list article>div>div{margin-top:7px;color:#526677;font-size:13px}
-@media(max-width:560px){
-.team-tools{flex-wrap:wrap}
-.team-stats div{padding:10px;font-size:12px;overflow-wrap:anywhere}
-.team-page .ant-select{width:100%}
-.pulse-nav{gap:8px}
-.page-container{padding:12px}
-.page-header>div{flex-wrap:wrap;gap:8px}
+.pulse-nav .pulse-logo {
+  font-size: 21px;
+  font-weight: 800;
+  letter-spacing: -0.7px;
+  margin-right: auto;
+}
+.pulse-logo span {
+  color: #61e1c7;
+}
+.pulse-nav .ant-btn {
+  margin-right: 0 !important;
+}
+.team-page {
+  width: min(920px, 94%);
+  margin: 32px auto;
+  color: #142942;
+}
+.team-title h1 {
+  font-size: clamp(22px, 4vw, 32px);
+  letter-spacing: -0.7px;
+  margin: 0;
+}
+.team-page p {
+  line-height: 1.6;
+  color: #506077;
+  margin: 10px 0 22px;
+}
+.team-stats {
+  display: grid;
+  grid-template-columns: repeat(3, 1fr);
+  gap: 10px;
+  margin-bottom: 16px;
+}
+.team-stats div,
+.team-list {
+  background: white;
+  border: 1px solid #dfe6ed;
+  border-radius: 14px;
+  padding: 16px;
+}
+.team-stats b {
+  display: block;
+  font-size: 26px;
+  margin-bottom: 4px;
+}
+.team-tools {
+  margin: 24px 0 12px;
+}
+.team-page .ant-select {
+  min-width: 170px;
+}
+.team-list {
+  padding: 0;
+  overflow: hidden;
+}
+.team-list article {
+  padding: 18px;
+  flex-wrap: wrap;
+  overflow-wrap: anywhere;
+}
+.team-list article + article {
+  border-top: 1px solid #e8edf2;
+}
+.team-list article > div > div {
+  margin-top: 7px;
+  color: #526677;
+  font-size: 13px;
+}
+@media (max-width: 560px) {
+  .team-tools {
+    flex-wrap: wrap;
+  }
+  .team-stats div {
+    padding: 10px;
+    font-size: 12px;
+    overflow-wrap: anywhere;
+  }
+  .team-page .ant-select {
+    width: 100%;
+  }
+  .pulse-nav {
+    gap: 8px;
+  }
+  .page-container {
+    padding: 12px;
+  }
+  .page-header > div {
+    flex-wrap: wrap;
+    gap: 8px;
+  }
 }

@@ -5,17 +5,21 @@ import {
   IsOptional,
   IsEnum,
   IsBoolean,
-  IsDateString,
+  IsDateString, IsMongoId, Matches, MaxLength,
 } from "class-validator";
 import { Gender } from "@/domain/entities/fighter.entity";
 
 export class CreateFighterDto {
   @IsString()
   @IsNotEmpty()
+  @MaxLength(80)
+  @Matches(/\S/)
   firstName: string;
 
   @IsString()
   @IsNotEmpty()
+  @MaxLength(80)
+  @Matches(/\S/)
   lastName: string;
 
   @IsDateString()
@@ -30,18 +34,22 @@ export class CreateFighterDto {
 
   @IsString()
   @IsOptional()
+  @Matches(/^(?:https?:\/\/\S+)?$/i)
   palmares?: string;
 
   @IsString()
   @IsNotEmpty()
+  @IsMongoId()
   gradeId: string;
 
   @IsString()
   @IsNotEmpty()
+  @IsMongoId()
   competitorId: string;
 
   @IsString()
   @IsNotEmpty()
+  @IsMongoId()
   weightCategoryId: string;
 
   @IsBoolean()

@@ -170,21 +170,21 @@ export class MongooseFighterRepository implements FighterRepository {
       updatedAt: doc.updatedAt,
       grade: {
         id: doc.gradeId?._id?.toString(),
-        name: doc.gradeId.name,
-        createdAt: doc.gradeId.createdAt,
-        updatedAt: doc.gradeId.updatedAt,
+        name: doc.gradeId?.name,
+        createdAt: doc.gradeId?.createdAt,
+        updatedAt: doc.gradeId?.updatedAt,
       },
       competitor: {
         id: doc.competitorId?._id?.toString(),
-        name: doc.competitorId.name,
-        createdAt: doc.competitorId.createdAt,
-        updatedAt: doc.competitorId.updatedAt,
+        name: doc.competitorId?.name,
+        createdAt: doc.competitorId?.createdAt,
+        updatedAt: doc.competitorId?.updatedAt,
       },
       weightCategory: {
         id: doc.weightCategoryId?._id?.toString(),
-        name: doc.weightCategoryId.name,
-        createdAt: doc.weightCategoryId.createdAt,
-        updatedAt: doc.weightCategoryId.updatedAt,
+        name: doc.weightCategoryId?.name,
+        createdAt: doc.weightCategoryId?.createdAt,
+        updatedAt: doc.weightCategoryId?.updatedAt,
       },
     };
 
@@ -201,7 +201,7 @@ export class MongooseFighterRepository implements FighterRepository {
     let matchStages = [];
 
     if (keyword && keyword.trim()) {
-      const searchRegex = new RegExp(keyword.trim(), "i");
+      const searchRegex = new RegExp(keyword.trim().replace(/[.*+?^${}()|[\]\\]/g, "\\$&"), "i");
 
       matchStages = [
         {
@@ -264,6 +264,7 @@ export class MongooseFighterRepository implements FighterRepository {
     const [fighters, totalCount] = await Promise.all([
       this.fighterModel.aggregate<PopulatedFighterDocument>([
         ...aggregationPipeline,
+        { $sort: { createdAt: -1, _id: -1 } },
         { $skip: skip },
         { $limit: limit },
       ]),

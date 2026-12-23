@@ -1,3 +1,4 @@
+import {assertUnused} from './catalog-usage';
 import { Injectable } from "@nestjs/common";
 import { InjectModel } from "@nestjs/mongoose";
 import { Model } from "mongoose";
@@ -56,6 +57,7 @@ export class MongooseWeightCategoryRepository
   }
 
   async delete(id: string): Promise<boolean> {
+    await assertUnused(this.weightCategoryModel.db, "weightCategoryId", id);
     const result = await this.weightCategoryModel.findByIdAndDelete(id).exec();
     return !!result;
   }

@@ -1,37 +1,44 @@
-import { Routes, Route } from "react-router-dom";
-import { Layout } from "antd";
-import TeamPage from "./pages/admin/TeamPage";
-import { AdminOnly } from "./components/Session";
-import HomePage from "@/pages/HomePage";
-import EvaluationPage from "@/pages/EvaluationPage";
-import GradePage from "@/pages/admin/GradePage";
-import CompetitorPage from "@/pages/admin/CompetitorPage";
-import WeightCategoryPage from "@/pages/admin/WeightCategoryPage";
-import AuthPage from "@/pages/AuthPage";
-import ProtectedRoute from "@/components/ProtectedRoute";
+import { lazy, Suspense } from 'react';
+import { Spin } from 'antd';
+import { Routes, Route, Navigate } from 'react-router-dom';
+import { Layout } from 'antd';
+const TeamPage = lazy(() => import('./pages/admin/TeamPage'));
+import { AdminOnly } from './components/Session';
+const HomePage = lazy(() => import('@/pages/HomePage'));
+const EvaluationPage = lazy(() => import('@/pages/EvaluationPage'));
+const Catalog = lazy(() => import('./pages/admin/Catalog'));
+
+import AuthPage from '@/pages/AuthPage';
+const ProtectedRoute = lazy(() => import('@/components/ProtectedRoute'));
 
 const { Content } = Layout;
 
 function App() {
   return (
-    <Layout style={{ minHeight: "100vh" }}>
+    <Layout style={{ minHeight: '100vh' }}>
       <Content>
-        <Routes>
-          <Route path="/auth" element={<AuthPage />} />
-          <Route element={<ProtectedRoute />}>
-            <Route path="/" element={<HomePage />} />
-            <Route path="/evaluation/:fighterId" element={<EvaluationPage />} />
-            <Route element={<AdminOnly />}>
-              <Route path="/admin/team" element={<TeamPage />} />
-              <Route path="/admin/grades" element={<GradePage />} />
-              <Route path="/admin/competitors" element={<CompetitorPage />} />
-              <Route
-                path="/admin/weight-categories"
-                element={<WeightCategoryPage />}
-              />
+        <Suspense fallback={<Spin fullscreen />}>
+          <Routes>
+            <Route path="/auth" element={<AuthPage />} />
+            <Route element={<ProtectedRoute />}>
+              <Route path="/" element={<HomePage />} />
+              <Route path="/evaluation/:fighterId" element={<EvaluationPage />} />
+              <Route element={<AdminOnly />}>
+                <Route path="/admin/team" element={<TeamPage />} />
+                <Route path="/admin/grades" element={<Catalog key="grades" kind="grades" />} />
+                <Route
+                  path="/admin/competitors"
+                  element={<Catalog key="competitors" kind="competitors" />}
+                />
+                <Route
+                  path="/admin/weight-categories"
+                  element={<Catalog key="weight-categories" kind="weight-categories" />}
+                />
+              </Route>
             </Route>
-          </Route>
-        </Routes>
+            <Route path="*" element={<Navigate to="/" replace />} />
+          </Routes>
+        </Suspense>
       </Content>
     </Layout>
   );

@@ -1,0 +1,77 @@
+<!doctype html>
+<html lang="fr">
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1">
+<title>AFC Pulse · Guide d’utilisation</title>
+<style>
+*{box-sizing:border-box}html{scroll-padding-top:12px}
+body{margin:0;background:#f3f6f9;color:#162d43;font:17px/1.6 system-ui,sans-serif}
+main,header div{width:min(90%,800px);margin:auto}
+header{background:#10233b;color:white;padding:2.4rem 0}
+header b{color:#69e0ca}h1{font-size:clamp(29px,6vw,46px);letter-spacing:-.04em;line-height:1.15;margin:.35em 0}
+h2{font-size:1.38rem;line-height:1.25;margin:0 0 .6em}h3{font-size:1.08rem;margin:1.3em 0 .4em}
+a{color:#006b62;text-underline-offset:4px}nav{display:grid;grid-template-columns:repeat(auto-fit,minmax(min(100%,215px),1fr));gap:.6em;margin:1.5rem 0}
+section{padding:clamp(16px,5vw,36px);background:white;border-radius:16px;border:1px solid #dfe6ed;margin-bottom:18px}
+p{margin:.5em 0}li{margin-bottom:.55em}ol,ul{padding-left:1.4em}
+aside{background:#e8f7f4;padding:1em;border-left:4px solid #08766b;margin-top:1em}
+dt{font-weight:bold;margin-top:.7em}dd{margin:0}footer{margin:2em 0}
+@media print{body{font-size:11pt;background:white}main,header div{width:100%}header{color:#10233b;padding:0;background:white}header b{color:#08766b}nav,footer{display:none}section{border:0;padding:0;margin-top:1em;break-inside:avoid}h2,h3{break-after:avoid}}
+</style>
+<header id="haut"><div><b>AFC Pulse</b><h1>Guide d’utilisation</h1>
+<p>Gérer les accès, préparer les fiches des candidats et suivre les évaluations.</p></div></header>
+<main>
+<nav aria-label="Sommaire">
+<a href="#connexion">01 · Se connecter</a><a href="#roles">02 · Comprendre les rôles</a>
+<a href="#equipe">03 · Gérer l’équipe</a><a href="#listes">04 · Préparer les listes</a>
+<a href="#candidats">05 · Gérer une fiche</a><a href="#evaluation">06 · Évaluer</a>
+<a href="#aide">07 · Résoudre un problème</a></nav>
+<section id="connexion"><h2>01 · Se connecter</h2>
+<p>Pour les essais, utilisez <a href="https://staging-pulse.teamafc.fr/">staging-pulse.teamafc.fr</a> avec des données fictives. L’espace de production prévu est <strong>pulse.teamafc.fr</strong>. Les deux espaces ont des comptes et des données distincts.</p>
+<ol><li>Ouvrez le lien privé transmis par votre coach ou votre administrateur. Utilisez l’adresse e-mail qui a reçu l’invitation.</li>
+<li>Choisissez un mot de passe unique d’au moins huit caractères et sélectionnez <strong>S’inscrire</strong>. Vous arrivez sur la liste des candidats.</li>
+<li>Pour les visites suivantes, ouvrez le site et sélectionnez <strong>Se connecter</strong>. Sur un appareil partagé, terminez par <strong>Menu ☰ → Déconnexion</strong>.</li></ol>
+<p>Sans invitation, seule la connexion est disponible. Ne transmettez jamais votre lien à une autre personne.</p></section>
+<section id="roles"><h2>02 · Comprendre les rôles</h2>
+<dl><dt>Propriétaire</dt><dd>Premier administrateur créé lors de la configuration de l’espace. Lui seul peut modifier les rôles. Son propre rôle est protégé.</dd>
+<dt>Administrateur</dt><dd>Gère les listes de référence, les candidats et les évaluations. Il consulte l’équipe, invite des membres ou des coachs et peut révoquer les invitations en attente.</dd>
+<dt>Coach</dt><dd>Ajoute et modifie les candidats, remplit les évaluations et invite des membres.</dd>
+<dt>Membre</dt><dd>Consulte en lecture seule les fiches et les évaluations de l’ensemble des candidats.</dd></dl>
+<aside>Un compte donne accès aux données des candidats. Vérifiez que chaque personne invitée est autorisée à les consulter. Ajouter un candidat ne crée aucun compte.</aside></section>
+<section id="equipe"><h2>03 · Gérer l’équipe</h2>
+<h3>Inviter une personne</h3>
+<ol><li>Appuyez sur <strong>Inviter</strong>. Saisissez l’adresse e-mail et, si vous avez le choix, sélectionnez <strong>Membre</strong> ou <strong>Coach</strong>.</li>
+<li>Appuyez sur <strong>Créer le lien</strong>, puis sur l’icône de copie. Transmettez le lien en privé à la personne concernée avant de choisir <strong>Terminer</strong>. L’application n’envoie pas d’e-mail.</li></ol>
+<p>Le lien est valable 48 heures et ne fonctionne qu’une fois. Un nouveau lien pour la même adresse et le même rôle remplace le précédent. Pour annuler une invitation, ouvrez <strong>Équipe</strong>, recherchez l’adresse et choisissez <strong>Révoquer</strong>. Pour corriger le rôle avant inscription, révoquez d’abord le lien.</p>
+<h3>Partager ou reprendre les droits d’administration</h3>
+<ol><li>En tant que propriétaire, attendez que la personne ait terminé son inscription. Vérifiez son identité directement avec elle.</li>
+<li>Ouvrez <strong>Équipe → Actualiser</strong>. Recherchez son adresse. Son compte doit être actif.</li>
+<li>Choisissez <strong>Administrateur</strong> dans la liste des rôles et confirmez. Pour rester seul administrateur, attribuez <strong>Coach</strong> ou <strong>Membre</strong> à chaque autre administrateur. Vérifiez le compteur des administrateurs actifs.</li></ol>
+<aside>Changer de rôle conserve le compte. Un membre garde la possibilité de consulter les données. Pour retirer tout accès à un compte actif, contactez le responsable technique.</aside></section>
+<section id="listes"><h2>04 · Préparer les listes</h2>
+<p>Avant la première fiche, un administrateur ouvre le menu ☰ et renseigne les trois listes. Voici des exemples à adapter aux règles du club.</p>
+<ul><li><strong>Grades</strong> — Débutant, Intermédiaire.</li>
+<li><strong>Compétiteurs</strong> — Amateur, Pro.</li>
+<li><strong>Catégories de poids</strong> — Moins de 70 kg.</li></ul>
+<p>Dans chaque liste, saisissez un nom puis sélectionnez <strong>Ajouter</strong>. Pour corriger une valeur, choisissez <strong>Modifier</strong> puis <strong>Enregistrer</strong>. La correction concerne toutes les fiches associées. Pour supprimer une valeur utilisée, réaffectez d’abord les candidats à une autre valeur.</p></section>
+<section id="candidats"><h2>05 · Gérer une fiche</h2>
+<ol><li>Appuyez sur <strong>AFC Pulse</strong> pour revenir aux candidats. Recherchez la personne avant de créer une nouvelle fiche.</li>
+<li>Sélectionnez <strong>Ajouter un candidat</strong>. Renseignez le prénom, le nom, la date de naissance et le sexe. Sélectionnez les trois valeurs de référence.</li>
+<li>Si vous disposez de l’autorisation requise, ajoutez une photo JPG ou PNG de moins de 2 Mo. Le lien du palmarès est facultatif et commence par <strong>https://</strong> ou <strong>http://</strong>.</li>
+<li>Activez <strong>Documents à jour</strong> après vérification. Cliquez sur <strong>Enregistrer</strong>.</li></ol>
+<p>Pour retrouver une fiche, saisissez une partie du nom, un grade ou une catégorie puis appuyez sur <strong>Rechercher</strong>. Effacez le champ pour retrouver la liste complète. Sur la carte du candidat, sélectionnez <strong>Modifier</strong> pour corriger ses informations.</p></section>
+<section id="evaluation"><h2>06 · Évaluer un candidat</h2>
+<p>Sur la fiche, choisissez <strong>Évaluer</strong>. En lecture seule, choisissez <strong>Consulter</strong>.</p>
+<ol><li>Vérifiez le nom du candidat. Parcourez les rubriques Technique, Physique, Mental et comportement, puis Stratégie.</li>
+<li>Pour chaque compétence observée, choisissez <strong>non acquis</strong>, <strong>en cours</strong> ou <strong>acquis</strong>. Une note nécessite un niveau. Laissez les compétences non observées vides.</li>
+<li>Exemple pour la boxe — sélectionnez <strong>en cours</strong> et saisissez « Remonter la garde après chaque enchaînement ».</li>
+<li>Complétez la régularité du poids, le poids maximal en kilogrammes et l’aptitude à combattre selon les décisions des responsables habilités.</li>
+<li>Appuyez sur <strong>Enregistrer</strong> dans la barre du bas. Attendez la mention <strong>Enregistrée</strong> avant de revenir aux candidats.</li></ol>
+<aside>La fiche contient l’évaluation actuelle. Une nouvelle sauvegarde remplace les informations modifiées. Évitez les modifications simultanées. Il n’y a pas d’enregistrement automatique.</aside></section>
+<section id="aide"><h2>07 · Résoudre un problème</h2>
+<dl><dt>Invitation invalide ou expirée</dt><dd>Vérifiez l’adresse, l’espace et le lien le plus récent. Si vous êtes déjà inscrit, connectez-vous. Sinon, demandez un nouveau lien.</dd>
+<dt>Une liste est vide</dt><dd>Demandez à un administrateur de renseigner la liste concernée. Rouvrez ensuite la fiche.</dd>
+<dt>Un bouton manque</dt><dd>Vérifiez votre rôle et ouvrez le menu ☰. Après un changement de rôle, actualisez la page une fois vos modifications enregistrées.</dd>
+<dt>Une fiche ne se charge pas</dt><dd>Vérifiez votre connexion puis appuyez sur <strong>Réessayer</strong>.</dd>
+<dt>Échec de l’enregistrement</dt><dd>Restez sur la page, vérifiez les champs signalés et réessayez après rétablissement de la connexion. Actualiser ou fermer la page peut faire perdre les modifications.</dd></dl></section>
+<footer><a href="#haut">Retour au sommaire ↑</a> · Pour conserver ce guide en PDF, utilisez la fonction Imprimer de votre navigateur.</footer>
+</main></html>

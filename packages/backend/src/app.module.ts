@@ -1,8 +1,8 @@
 import { Module } from "@nestjs/common";
 import { ConfigModule } from "@nestjs/config";
-import { ServeStaticModule } from "@nestjs/serve-static";
+
 import { APP_FILTER, APP_GUARD } from "@nestjs/core";
-import { join } from "path";
+
 import { DatabaseModule } from "./infrastructure/database/database.module";
 import { FighterModule } from "./presentation/modules/fighter.module";
 import { EvaluationModule } from "./presentation/modules/evaluation.module";
@@ -17,10 +17,6 @@ import { JwtAuthGuard } from "./infrastructure/guards/jwt-auth.guard";
   imports: [
     ConfigModule.forRoot({
       isGlobal: true,
-    }),
-    ServeStaticModule.forRoot({
-      rootPath: join(__dirname, "..", "uploads"),
-      serveRoot: "/uploads",
     }),
     DatabaseModule,
     FighterModule,

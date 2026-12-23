@@ -1,3 +1,4 @@
+import {assertUnused} from './catalog-usage';
 import { Injectable } from "@nestjs/common";
 import { InjectModel } from "@nestjs/mongoose";
 import { Model } from "mongoose";
@@ -52,6 +53,7 @@ export class MongooseCompetitorRepository implements CompetitorRepository {
   }
 
   async delete(id: string): Promise<boolean> {
+    await assertUnused(this.competitorModel.db, "competitorId", id);
     const result = await this.competitorModel.findByIdAndDelete(id).exec();
     return !!result;
   }

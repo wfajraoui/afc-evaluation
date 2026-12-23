@@ -1,3 +1,4 @@
+import {PhotoUpload, savePhoto} from './photo';
 import { SetMetadata } from "@nestjs/common";
 import {
   Controller,
@@ -14,10 +15,6 @@ import {
   Req,
 } from "@nestjs/common";
 import { Request } from "express";
-import { FileInterceptor } from "@nestjs/platform-express";
-import { diskStorage } from "multer";
-import { extname } from "path";
-import { v4 as uuidv4 } from "uuid";
 import {
   FIGHTER_REPOSITORY,
   FighterRepository,
@@ -47,7 +44,6 @@ import {
   DeleteFighterUseCase,
 } from "@/application/use-cases/fighter";
 import { SearchFightersUseCase } from "@/application/use-cases/fighter/search-fighters.use-case";
-import { buildFileUrl } from "@/common/utils/url.utils";
 
 @SetMetadata("afc:write", "coach")
 @Controller("fighters")
@@ -64,26 +60,14 @@ export class FighterController {
   ) {}
 
   @Post()
-  @UseInterceptors(
-    FileInterceptor("photo", {
-      storage: diskStorage({
-        destination: "./uploads/fighters",
-        filename: (req, file, cb) => {
-          const filename = `${uuidv4()}${extname(file.originalname)}`;
-          cb(null, filename);
-        },
-      }),
-    }),
-  )
+  @UseInterceptors(PhotoUpload)
   async create(
     @Body() createFighterDto: CreateFighterDto,
     @Req() req: Request,
     @UploadedFile() file?: Express.Multer.File,
   ) {
     const baseUrl = `${req.protocol}://${req.get("host")}`;
-    const photoUrl = file
-      ? buildFileUrl(`/uploads/fighters/${file.filename}`, baseUrl)
-      : undefined;
+    const photoUrl = await savePhoto(file,baseUrl);
 
     const command: CreateFighterCommand = {
       firstName: createFighterDto.firstName,
@@ -134,17 +118,7 @@ export class FighterController {
   }
 
   @Patch(":id")
-  @UseInterceptors(
-    FileInterceptor("photo", {
-      storage: diskStorage({
-        destination: "./uploads/fighters",
-        filename: (req, file, cb) => {
-          const filename = `${uuidv4()}${extname(file.originalname)}`;
-          cb(null, filename);
-        },
-      }),
-    }),
-  )
+  @UseInterceptors(PhotoUpload)
   async update(
     @Param("id") id: string,
     @Body() updateFighterDto: UpdateFighterDto,
@@ -152,9 +126,7 @@ export class FighterController {
     @UploadedFile() file?: Express.Multer.File,
   ) {
     const baseUrl = `${req.protocol}://${req.get("host")}`;
-    const photoUrl = file
-      ? buildFileUrl(`/uploads/fighters/${file.filename}`, baseUrl)
-      : undefined;
+    const photoUrl = await savePhoto(file,baseUrl);
 
     const command: UpdateFighterCommand = {
       ...(updateFighterDto.firstName && {

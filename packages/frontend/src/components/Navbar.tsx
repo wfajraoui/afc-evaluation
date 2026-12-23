@@ -1,25 +1,33 @@
-import { Link, useNavigate } from "react-router-dom";
-import { Button, Dropdown } from "antd";
-import { MenuOutlined, TeamOutlined } from "@ant-design/icons";
-import { setAuthToken } from "@/services/api";
-import { useProfile } from "./Session";
-import InviteButton from "./InviteButton";
+import { Link, useNavigate } from 'react-router-dom';
+import { Button, Dropdown } from 'antd';
+import { MenuOutlined, TeamOutlined } from '@ant-design/icons';
+import { setAuthToken } from '@/services/api';
+import { useProfile } from './Session';
+import InviteButton from './InviteButton';
 
 export default function Navbar() {
   const profile = useProfile();
   const navigate = useNavigate();
-  const admin = profile.role === "admin";
+  const admin = profile.role === 'admin';
   const items = [
-    { key: "/", label: "Candidats" },
+    { key: '/', label: 'Candidats' },
     ...(admin
       ? [
-          { key: "/admin/team", label: "Équipe et accès" },
-          { key: "/admin/grades", label: "Grades" },
-          { key: "/admin/competitors", label: "Compétiteurs" },
-          { key: "/admin/weight-categories", label: "Catégories de poids" },
+          { key: '/admin/team', label: 'Équipe et accès' },
+          { key: '/admin/grades', label: 'Grades' },
+          { key: '/admin/competitors', label: 'Compétiteurs' },
+          { key: '/admin/weight-categories', label: 'Catégories de poids' },
         ]
       : []),
-    { key: "logout", label: "Déconnexion", danger: true },
+    {
+      key: 'help',
+      label: (
+        <a href="/guide.html" target="_blank" rel="noopener noreferrer">
+          Guide d’utilisation ↗
+        </a>
+      ),
+    },
+    { key: 'logout', label: 'Déconnexion', danger: true },
   ];
   return (
     <header className="pulse-nav">
@@ -33,13 +41,14 @@ export default function Navbar() {
       )}
       <InviteButton />
       <Dropdown
-        trigger={["click"]}
+        trigger={['click']}
         menu={{
           items,
           onClick: ({ key }) => {
-            if (key === "logout") {
+            if (key === 'help') return;
+            if (key === 'logout') {
               setAuthToken();
-              window.location.replace("/auth");
+              window.location.replace('/auth');
             } else navigate(key);
           },
         }}

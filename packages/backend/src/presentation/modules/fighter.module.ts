@@ -1,3 +1,4 @@
+import {PortraitController} from "@/presentation/controllers/portrait.controller";
 import { FIGHTER_REPOSITORY } from "@/domain/repositories/fighter.repository";
 import { MongooseFighterRepository } from "@/infrastructure/repositories/mongoose-fighter.repository";
 import { FighterController } from "@/presentation/controllers/fighter.controller";
@@ -20,7 +21,7 @@ import { WeightCategoryModule } from "./weight-category.module";
     CompetitorModule,
     WeightCategoryModule,
   ],
-  controllers: [FighterController],
+  controllers: [FighterController,PortraitController],
   providers: [
     {
       provide: FIGHTER_REPOSITORY,

@@ -1,3 +1,4 @@
+import {assertUnused} from './catalog-usage';
 import { Injectable } from "@nestjs/common";
 import { InjectModel } from "@nestjs/mongoose";
 import { Model } from "mongoose";
@@ -52,6 +53,7 @@ export class MongooseGradeRepository implements GradeRepository {
   }
 
   async delete(id: string): Promise<boolean> {
+    await assertUnused(this.gradeModel.db, "gradeId", id);
     const result = await this.gradeModel.findByIdAndDelete(id).exec();
     return !!result;
   }

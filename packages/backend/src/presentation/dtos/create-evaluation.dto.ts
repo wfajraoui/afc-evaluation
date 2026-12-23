@@ -1,9 +1,9 @@
-import { IsString, IsNotEmpty, IsObject, IsBoolean, ValidateNested, IsNumber, IsOptional } from 'class-validator';
+import { IsString, IsNotEmpty, IsEnum, Min, Max, IsMongoId, IsBoolean, ValidateNested, IsNumber, IsOptional } from 'class-validator';
 import { Type } from 'class-transformer';
 import { SkillStatus } from '@/domain/entities/evaluation.entity';
 
 class SkillEvaluationDto {
-  @IsString()
+  @IsEnum(SkillStatus)
   status: SkillStatus;
 
   @IsOptional()
@@ -155,13 +155,15 @@ class WeightRegularityDto {
   isRegular?: boolean;
 
   @IsOptional()
+  @Min(0)
+  @Max(200)
   @IsNumber()
   maxWeight?: number;
 }
 
 export class CreateEvaluationDto {
   @IsString()
-  @IsNotEmpty()
+  @IsMongoId()
   fighterId: string;
 
   @IsOptional()

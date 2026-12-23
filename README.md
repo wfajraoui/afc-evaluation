@@ -1,4 +1,6 @@
-# AFC Evaluation System
+# AFC Pulse
+
+[Guide utilisateur en français](packages/frontend/public/guide.html) · [Tests fonctionnels et de non-régression](tests/README.md)
 
 A comprehensive fighter evaluation and management system built with NestJS and React. This application allows for the management of fighters, evaluations, grades, weight categories, and competitor types in martial arts competitions.
 
@@ -223,7 +225,7 @@ pnpm start:frontend        # Start frontend in production mode
 
 # Code Quality
 pnpm lint                  # Lint all packages
-pnpm test                  # Run tests for all packages
+pnpm test                  # Build shared code, backend and frontend, then run API and browser tests
 ```
 
 ### Backend Scripts
@@ -285,11 +287,11 @@ Each endpoint supports standard CRUD operations with search and pagination capab
 
 ## File Uploads
 
-Fighter photos and documents are stored in:
+Fighter portraits are stored in:
 - **Development**: `packages/backend/uploads/`
 - **Production**: Docker volume mounted storage
 
-Supported formats: PNG, JPG, JPEG
+Portraits must be PNG or JPEG under 2 MiB. Use the authenticated GET /api/v1/fighters/:id/photo endpoint. Public static image paths are no longer served.
 
 ## Contributing
 

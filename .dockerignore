@@ -14,3 +14,9 @@ pnpm-debug.log*
 **/*.key
 **/dist
 **/*.tsbuildinfo
+tests
+test-results
+playwright-report
+packages/backend/serve-test.cjs
+packages/backend/test-invitations.cjs
+playwright.config.ts

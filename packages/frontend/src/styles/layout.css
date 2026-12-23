@@ -1,0 +1,186 @@
+:root {
+  color: #10233b;
+  background: #f4f7fa;
+}
+body .ant-layout {
+  background: #f4f7fa;
+}
+.shell {
+  width: min(1140px, 93%);
+  margin: clamp(20px, 4vw, 48px) auto;
+}
+.compact {
+  max-width: 760px;
+}
+.shell h1 {
+  font-size: clamp(26px, 4vw, 38px);
+  letter-spacing: -0.04em;
+  margin: 0;
+  line-height: 1.18;
+}
+.shell h2 {
+  font-size: 20px;
+  margin: 0;
+  letter-spacing: -0.025em;
+}
+.shell h1 span {
+  font-size: 18px;
+  color: #08766b;
+  vertical-align: middle;
+}
+.heading {
+  margin: 16px 0 24px;
+  align-items: center;
+}
+.heading small {
+  display: block;
+  color: #07695e;
+  font-weight: 700;
+  text-transform: uppercase;
+  letter-spacing: 0.13em;
+  margin-bottom: 6px;
+}
+.flow,
+.identity {
+  display: flex;
+  align-items: center;
+  gap: 10px;
+  flex-wrap: wrap;
+}
+.grow {
+  flex: 1 1 160px;
+  min-width: 0;
+}
+.panel {
+  padding: clamp(14px, 2.1vw, 24px);
+  background: white;
+  border: 1px solid #dfe6ed;
+  border-radius: 16px;
+  box-shadow: 0 3px 8px #18344805;
+}
+.panel,
+.shell h1,
+.team-list {
+  overflow-wrap: anywhere;
+}
+.compact form {
+  align-items: flex-end;
+  margin: 20px 0;
+}
+.records article {
+  padding: 12px 0;
+}
+.records article + article {
+  border-top: 1px solid #e8edf2;
+}
+.roster {
+  display: grid;
+  grid-template-columns: repeat(auto-fill, minmax(min(100%, 328px), 1fr));
+  gap: 16px;
+}
+.candidate {
+  display: flex;
+  flex-direction: column;
+  gap: 16px;
+  min-width: 0;
+}
+.identity {
+  flex-wrap: nowrap;
+}
+.identity > div {
+  min-width: 0;
+}
+.identity .ant-avatar {
+  flex: none;
+  background: #d7f4ed;
+  color: #075c55;
+}
+.candidate dl {
+  margin: 0;
+  flex: 1;
+}
+.candidate dl div {
+  display: flex;
+  justify-content: space-between;
+  gap: 16px;
+  padding: 7px 0;
+  border-bottom: 1px solid #edf2f7;
+}
+.candidate dd {
+  margin: 0;
+  text-align: right;
+  font-weight: 600;
+}
+.candidate dt,
+.identity small,
+.hint {
+  color: #52657a;
+}
+.hint {
+  text-align: center;
+  margin: 20px auto;
+  max-width: 520px;
+}
+.candidate footer > * {
+  flex: 1;
+}
+.shell .cta {
+  display: block;
+  text-align: center;
+  background: #08766b;
+  color: white;
+  line-height: 42px;
+  border-radius: 10px;
+  font-weight: 600;
+}
+.shell .cta:hover {
+  background: #07564d;
+}
+.searchbar,
+.ant-modal .identity {
+  margin-bottom: 20px;
+}
+.shell .ant-pagination {
+  margin: 22px auto;
+  justify-content: center;
+}
+.signin {
+  min-height: 100dvh;
+  background: linear-gradient(155deg, #10233b, #104650);
+  display: grid;
+  place-items: center;
+  padding: 20px;
+}
+.signin .ant-card {
+  border: 0;
+  border-top: 5px solid #51dbc0;
+  box-shadow: 0 22px 65px #00132060;
+}
+.pulse-nav button.ant-btn-text:hover {
+  color: #61e1c7 !important;
+}
+@media (max-width: 600px) {
+  .ant-input,
+  .ant-select-selection-search-input {
+    font-size: 16px !important;
+  }
+  .pulse-nav .pulse-logo {
+    font-size: 18px;
+  }
+  .pulse-nav .ant-btn {
+    padding-inline: 10px;
+  }
+  .team-title {
+    flex-wrap: wrap;
+  }
+  .team-list article > div {
+    min-width: 0;
+    max-width: 100%;
+  }
+  .records .grow {
+    flex-basis: 100%;
+  }
+  .ant-modal .ant-modal-content {
+    padding: 16px;
+  }
+}
