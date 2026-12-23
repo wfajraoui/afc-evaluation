@@ -1,3 +1,4 @@
+import { useProfile } from '@/components/Session';
 import {  useEffect } from 'react';
 import { useParams, useNavigate } from 'react-router-dom';
 import { useQuery, useMutation, useQueryClient } from '@tanstack/react-query';
@@ -24,6 +25,7 @@ import { fighterApi, evaluationApi } from '@/services/api';
 const { Title, Text } = Typography;
 
 const EvaluationPage = () => {
+  const readOnly = useProfile().role === "member";
   const { fighterId } = useParams<{ fighterId: string }>();
   const navigate = useNavigate();
   const [form] = Form.useForm();
@@ -232,7 +234,7 @@ const EvaluationPage = () => {
             >
               Retour
             </Button>
-            <Title level={2} style={{ margin: 0 }}>Fighter non trouvé</Title>
+            <Title level={2} style={{ margin: 0 }}>Candidat introuvable</Title>
           </Space>
         </div>
       </div>
@@ -282,7 +284,7 @@ const EvaluationPage = () => {
       </Card>
 
       {/* Evaluation Form */}
-      <Form form={form} layout="vertical">
+      <Form disabled={readOnly} form={form} layout="vertical">
         {/* Technical Skills */}
         {renderSkillSection(skillSections[0], 'technicalSkills')}
 
@@ -344,11 +346,11 @@ const EvaluationPage = () => {
             />
           </Form.Item>
           <Text type="secondary">
-            Fiche remplie par : + date
+            {readOnly ? "Lecture seule" : ""}
           </Text>
         </Card>
 
-        {/* Save Button */}
+        {!readOnly && (
         <div style={{ textAlign: 'center' }}>
           <Button
             type="primary"
@@ -359,7 +361,7 @@ const EvaluationPage = () => {
           >
             Sauvegarder l'évaluation
           </Button>
-        </div>
+        </div>)}
       </Form>
     </div>
   );

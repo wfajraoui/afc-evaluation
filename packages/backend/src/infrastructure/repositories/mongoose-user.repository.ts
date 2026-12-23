@@ -64,6 +64,7 @@ export class MongooseUserRepository implements UserRepository {
     return new User({
       id: doc._id.toString(),
       email: doc.email,
+      bootstrap: doc.bootstrap,
       role: doc.role as User["role"],
       passwordHash: doc.passwordHash,
       createdAt: doc.createdAt,

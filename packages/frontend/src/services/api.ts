@@ -50,7 +50,7 @@ api.interceptors.response.use(
 );
 
 export const authApi = {
-  me: () => api.get<{ role: 'member' | 'coach' | 'admin' }>('/auth/me'),
+  me: () => api.get<import('../components/Session').Profile>('/auth/me'),
   invite: (data: { email: string; role: 'member' | 'coach' }) =>
     api.post<{ token: string }>('/auth/invitations', data),
   register: (data: { token: string; email: string; password: string }) =>

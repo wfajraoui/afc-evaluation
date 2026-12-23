@@ -1,12 +1,24 @@
-import { Body, Controller, Get, Post, Req, UseGuards } from "@nestjs/common";
+import { SetMetadata } from "@nestjs/common";
+import { Body, Controller, Get, Post, Req } from "@nestjs/common";
 import { Request } from "express";
 import { AuthService } from "@/application/services/auth.service";
 import { Public } from "@/common/decorators/public.decorator";
 import { LoginDto } from "../dtos/login.dto";
 import { RegisterDto } from "../dtos/register.dto";
-import { JwtAuthGuard } from "@/infrastructure/guards/jwt-auth.guard";
 
-import { IsEmail, IsIn } from "class-validator";
+import { IsEmail, IsIn, IsMongoId } from "class-validator";
+
+type Session = Request & { user: { userId: string } };
+
+class TargetDto {
+  @IsMongoId()
+  id: string;
+}
+
+class RoleDto extends TargetDto {
+  @IsIn(["member", "coach", "admin"])
+  role: "member" | "coach" | "admin";
+}
 
 class InviteDto {
   @IsEmail()
@@ -16,6 +28,7 @@ class InviteDto {
   role: "member" | "coach";
 }
 
+@SetMetadata("afc:write", "account")
 @Controller("auth")
 export class AuthController {
   constructor(private readonly authService: AuthService) {}
@@ -24,6 +37,21 @@ export class AuthController {
   @Post("register")
   register(@Body() dto: RegisterDto) {
     return this.authService.register(dto.email, dto.password, dto.token);
+  }
+
+  @Get("team")
+  team(@Req() req: Session) {
+    return this.authService.team(req.user.userId);
+  }
+
+  @Post("role")
+  changeRole(@Req() req: Session, @Body() dto: RoleDto) {
+    return this.authService.changeRole(req.user.userId, dto.id, dto.role);
+  }
+
+  @Post("revoke")
+  revoke(@Req() req: Session, @Body() dto: TargetDto) {
+    return this.authService.revoke(req.user.userId, dto.id);
   }
 
   @Post("invitations")
@@ -40,9 +68,8 @@ export class AuthController {
     return this.authService.login(dto.email, dto.password);
   }
 
-  @UseGuards(JwtAuthGuard)
   @Get("me")
   me(@Req() req: Request & { user?: { userId: string; email: string } }) {
-    return this.authService.profile(req.user.userId);
+    return req.user;
   }
 }

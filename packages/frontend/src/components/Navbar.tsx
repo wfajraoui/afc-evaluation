@@ -1,109 +1,51 @@
-import { useNavigate, useLocation } from 'react-router-dom';
-import { Layout, Menu, MenuProps } from 'antd';
-import {
-  HomeOutlined,
-  BarChartOutlined,
-  SettingOutlined,
-  TrophyOutlined,
-  UserOutlined,
-  DatabaseOutlined,
-} from '@ant-design/icons';
+import { Link, useNavigate } from "react-router-dom";
+import { Button, Dropdown } from "antd";
+import { MenuOutlined, TeamOutlined } from "@ant-design/icons";
+import { setAuthToken } from "@/services/api";
+import { useProfile } from "./Session";
 import InviteButton from "./InviteButton";
-import { setAuthToken, getAuthToken } from '@/services/api';
-import { useEffect, useState } from 'react';
 
-const { Header } = Layout;
-
-type MenuItem = Required<MenuProps>['items'][number];
-
-const Navbar = () => {
+export default function Navbar() {
+  const profile = useProfile();
   const navigate = useNavigate();
-  const location = useLocation();
-  const [isAuthenticated, setIsAuthenticated] = useState<boolean>(!!getAuthToken());
-
-  useEffect(() => {
-    setIsAuthenticated(!!getAuthToken());
-  }, [location.pathname]);
-
-  const items: MenuItem[] = [
-    {
-      key: '/',
-      label: 'Accueil',
-      icon: <HomeOutlined />,
-    },
-    {
-      key: 'evaluations',
-      label: 'Évaluations',
-      icon: <BarChartOutlined />,
-      disabled: true,
-    },
-    {
-      key: 'admin',
-      label: 'Administration',
-      icon: <SettingOutlined />,
-      children: [
-        {
-          key: '/admin/grades',
-          label: 'Grades',
-          icon: <TrophyOutlined />,
-        },
-        {
-          key: '/admin/competitors',
-          label: 'Compétiteurs',
-          icon: <UserOutlined />,
-        },
-        {
-          key: '/admin/weight-categories',
-          label: 'Catégories de poids',
-          icon: <DatabaseOutlined />,
-        },
-      ],
-    },
-    isAuthenticated
-      ? {
-          key: 'logout',
-          label: 'Déconnexion',
-          icon: <UserOutlined />,
-        }
-      : {
-          key: '/auth',
-          label: 'Connexion',
-          icon: <UserOutlined />,
-        },
+  const admin = profile.role === "admin";
+  const items = [
+    { key: "/", label: "Candidats" },
+    ...(admin
+      ? [
+          { key: "/admin/team", label: "Équipe et accès" },
+          { key: "/admin/grades", label: "Grades" },
+          { key: "/admin/competitors", label: "Compétiteurs" },
+          { key: "/admin/weight-categories", label: "Catégories de poids" },
+        ]
+      : []),
+    { key: "logout", label: "Déconnexion", danger: true },
   ];
-
-  const handleMenuClick = (e: { key: string }) => {
-    if (e.key === 'logout') {
-      setAuthToken();
-      navigate('/auth');
-      return;
-    }
-    if (e.key !== 'evaluations' && e.key !== 'admin') {
-      navigate(e.key);
-    }
-  };
-
-  const getSelectedKeys = () => {
-    const path = location.pathname;
-    return [path];
-  };
-
   return (
-    <Header style={{ display: 'flex', alignItems: 'center', padding: '0 24px' }}>
-      <div style={{ color: 'white', fontSize: '20px', fontWeight: 'bold', marginRight: '40px' }}>
-        AFC Evaluation
-      </div>
+    <header className="pulse-nav">
+      <Link to="/" className="pulse-logo">
+        AFC <span>Pulse</span>
+      </Link>
+      {admin && (
+        <Link to="/admin/team" className="pulse-team">
+          <TeamOutlined /> Équipe
+        </Link>
+      )}
       <InviteButton />
-      <Menu
-        theme="dark"
-        mode="horizontal"
-        selectedKeys={getSelectedKeys()}
-        items={items}
-        onClick={handleMenuClick}
-        style={{ flex: 1, minWidth: 0 }}
-      />
-    </Header>
+      <Dropdown
+        trigger={["click"]}
+        menu={{
+          items,
+          onClick: ({ key }) => {
+            if (key === "logout") {
+              setAuthToken();
+              window.location.replace("/auth");
+            } else navigate(key);
+          },
+        }}
+      >
+        <Button aria-label="Menu" type="text" icon={<MenuOutlined />} />
+      </Dropdown>
+    </header>
   );
-};
-
-export default Navbar;
+}

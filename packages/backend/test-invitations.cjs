@@ -75,6 +75,51 @@ async function run() {
       .collection("userschemas")
       .updateOne({ email: x }, { $set: { expiresAt: new Date(0) } });
     await reg(x, expired.token, 403);
+    async function read(path, bearer, status = 200) {
+      const res = await fetch(url + path, {
+        headers: { Authorization: "Bearer " + bearer },
+      });
+      assert.equal(res.status, status);
+      return res.json();
+    }
+    const team = await read("/auth/team", admin);
+    assert.equal(team.length, 4);
+    assert.ok(!JSON.stringify(team).includes("Hash"));
+    const owner = team.find((row) => row.owner).id;
+    const target = team.find((row) => row.email === m).id;
+    const pending = team.find((row) => row.email === x).id;
+    const role = (actor, id, role, status) =>
+      post("role", { id, role }, actor, status);
+    await read("/auth/team", coach, 403);
+    await read("/auth/team", member, 403);
+    await role(member, target, "admin", 403);
+    await role(admin, owner, "member", 403);
+    await role(admin, pending, "admin", 409);
+    await role(admin, target, "owner", 400);
+    await role(admin, target, "admin", 201);
+    assert.equal((await read("/auth/me", member)).role, "admin");
+    await read("/auth/team", member);
+    await role(member, owner, "coach", 403);
+    await role(admin, target, "member", 201);
+    await read("/auth/team", member, 403);
+    await post("revoke", { id: target }, admin, 409);
+    await post("revoke", { id: pending }, coach, 403);
+    await post("revoke", { id: pending }, admin);
+    const fresh = await invite(admin, x, "coach");
+    const rows = await read("/auth/team", admin);
+    await post("revoke", { id: rows.find((row) => row.email === x).id }, admin);
+    await reg(x, fresh.token, 403);
+    for (const [path, actor] of [
+      ["grades", coach],
+      ["fighters", member],
+      ["evaluations", member],
+    ]) {
+      const res = await fetch(url + "/" + path, {
+        method: "POST",
+        headers: { Authorization: "Bearer " + actor },
+      });
+      assert.equal(res.status, 403);
+    }
     console.log("PASS");
   } finally {
     await app?.close();

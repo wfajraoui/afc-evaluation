@@ -1,5 +1,6 @@
 export class User {
   role: "admin" | "coach" | "member";
+  bootstrap?: boolean;
   id: string;
   email: string;
   passwordHash: string;

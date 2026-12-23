@@ -1,19 +1,16 @@
-import { useEffect, useState } from "react";
+import { useProfile } from "./Session";
+import { useQueryClient } from "@tanstack/react-query";
+import { useState } from "react";
 import { Alert, Button, Form, Input, Modal, Select, Typography } from "antd";
 import { authApi } from "@/services/api";
 
 export default function InviteButton() {
-  const [role, setRole] = useState("member");
+  const {role} = useProfile();
+  const cache=useQueryClient();
   const [open, setOpen] = useState(false);
   const [link, setLink] = useState("");
   const [busy, setBusy] = useState(false);
   const [error, setError] = useState("");
-  useEffect(() => {
-    authApi
-      .me()
-      .then(({ data }) => setRole(data.role))
-      .catch(() => setRole("member"));
-  }, []);
   if (role !== "admin" && role !== "coach") return null;
 
   async function create(values: { email: string; role?: "member" | "coach" }) {
@@ -24,6 +21,7 @@ export default function InviteButton() {
         email: values.email,
         role: values.role || "member",
       });
+      void cache.invalidateQueries({queryKey:["team"]});
       setLink(window.location.origin + "/auth#invite=" + data.token);
     } catch (e: any) {
       setError(

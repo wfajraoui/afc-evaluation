@@ -1,3 +1,4 @@
+import { SetMetadata } from "@nestjs/common";
 import {
   Controller,
   Get,
@@ -48,6 +49,7 @@ import {
 import { SearchFightersUseCase } from "@/application/use-cases/fighter/search-fighters.use-case";
 import { buildFileUrl } from "@/common/utils/url.utils";
 
+@SetMetadata("afc:write", "coach")
 @Controller("fighters")
 export class FighterController {
   constructor(

@@ -1,3 +1,4 @@
+import { useProfile } from '@/components/Session';
 import { useState, useCallback, useEffect } from 'react';
 import { useNavigate, useSearchParams } from 'react-router-dom';
 import debounce from 'lodash.debounce';
@@ -23,6 +24,7 @@ import dayjs from 'dayjs';
 const { Title } = Typography;
 
 const HomePage = () => {
+  const canEdit = useProfile().role !== "member";
   const navigate = useNavigate();
   const [searchParams, setSearchParams] = useSearchParams();
   const [isModalVisible, setIsModalVisible] = useState(false);
@@ -165,15 +167,15 @@ const HomePage = () => {
             size="small"
             onClick={() => navigate(`/evaluation/${record.id}`)}
           >
-            évaluer
+            {canEdit ? "Évaluer" : "Consulter"}
           </Button>
-          <Button
+          {canEdit && <Button
             icon={<EditOutlined />}
             size="small"
             onClick={() => handleEdit(record)}
           >
             Modifier
-          </Button>
+          </Button>}
         </Space>
       ),
     },
@@ -254,13 +256,13 @@ const HomePage = () => {
       <div className="page-header">
         <div style={{ display: 'flex', justifyContent: 'space-between', alignItems: 'center' }}>
           <Title level={2} style={{ margin: 0 }}>Liste des candidats</Title>
-          <Button
+          {canEdit && <Button
             type="primary"
             icon={<PlusOutlined />}
             onClick={handleAdd}
           >
             Ajouter un joueur
-          </Button>
+          </Button>}
         </div>
       </div>
 

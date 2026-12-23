@@ -12,6 +12,9 @@ export class UserSchema {
   role: string;
 
   @Prop()
+  bootstrap?: boolean;
+
+  @Prop()
   invitationHash?: string;
 
   @Prop()

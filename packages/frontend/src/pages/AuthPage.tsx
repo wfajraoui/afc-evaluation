@@ -1,6 +1,6 @@
 import { useState } from 'react';
 import { Button, Card, Form, Input, message, Typography } from 'antd';
-import { useNavigate, useLocation } from 'react-router-dom';
+import { useLocation } from 'react-router-dom';
 import { authApi, setAuthToken } from '@/services/api';
 
 const { Title, Text } = Typography;
@@ -9,7 +9,7 @@ const AuthPage = () => {
   const [loading, setLoading] = useState(false);
   const token = new URLSearchParams(useLocation().hash.slice(1)).get('invite');
   const activeKey = token ? 'register' : 'login';
-  const navigate = useNavigate();
+
 
   const handleAuth = async (values: { email: string; password: string }) => {
     setLoading(true);
@@ -24,7 +24,7 @@ const AuthPage = () => {
           ? 'Connexion réussie'
           : 'Inscription réussie, vous êtes connecté',
       );
-      navigate('/', { replace: true });
+      window.location.replace('/');
     } catch (error: any) {
       const errMsg =
         error?.response?.data?.message ||
@@ -40,7 +40,7 @@ const AuthPage = () => {
     <div style={{ display: 'flex', justifyContent: 'center', padding: '48px 16px' }}>
       <Card style={{ maxWidth: 400, width: '100%' }}>
         <Title level={3} style={{ textAlign: 'center', marginBottom: 8 }}>
-          AFC Evaluation
+          AFC Pulse
         </Title>
         <Text style={{ display: 'block', textAlign: 'center', marginBottom: 24 }}>
           {token ? 'Saisissez l’adresse invitée et choisissez votre mot de passe.' : 'Inscription sur invitation uniquement.'}

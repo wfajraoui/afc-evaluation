@@ -1,3 +1,4 @@
+import { SetMetadata } from "@nestjs/common";
 import {
   Controller,
   Get,
@@ -23,6 +24,7 @@ import {
   DeleteEvaluationUseCase,
 } from '@/application/use-cases/evaluation';
 
+@SetMetadata("afc:write", "coach")
 @Controller('evaluations')
 export class EvaluationController {
   constructor(

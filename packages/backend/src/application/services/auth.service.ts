@@ -29,7 +29,65 @@ export class AuthService {
   async profile(id: string) {
     const user = await this.usersRepository.findById(id);
     if (!user?.passwordHash) throw new UnauthorizedException();
-    return { userId: id, email: user.email, role: user.role };
+    return {
+      userId: id,
+      email: user.email,
+      role: user.role,
+      owner: user.bootstrap === true && user.role === "admin",
+    };
+  }
+
+  private async requireAdmin(id: string) {
+    const actor = await this.profile(id);
+    if (actor.role !== "admin") throw new ForbiddenException();
+    return actor;
+  }
+
+  async team(id: string) {
+    await this.requireAdmin(id);
+    const rows = await this.accounts
+      .find({}, "email role bootstrap expiresAt createdAt")
+      .sort({ email: 1 })
+      .lean();
+    return rows.map((row) => ({
+      id: String(row._id),
+      email: row.email,
+      role: row.role || "member",
+      owner: row.bootstrap === true,
+      expiresAt: row.expiresAt,
+      createdAt: row.createdAt,
+    }));
+  }
+
+  async changeRole(id: string, target: string, role: User["role"]) {
+    const actor = await this.requireAdmin(id);
+    if (!actor.owner || id === target) throw new ForbiddenException();
+    // The setup account is immutable even under concurrent role changes.
+    const result = await this.accounts.updateOne(
+      {
+        _id: target,
+        bootstrap: { $ne: true },
+        passwordHash: { $type: "string" },
+      },
+      { $set: { role } },
+    );
+    if (!result.matchedCount)
+      throw new ConflictException("Compte indisponible.");
+    return { role };
+  }
+
+  async revoke(id: string, target: string) {
+    await this.requireAdmin(id);
+    const result = await this.accounts.deleteOne({
+      _id: target,
+      bootstrap: { $ne: true },
+      passwordHash: { $exists: false },
+      invitationHash: { $exists: true },
+      role: { $in: ["member", "coach"] },
+    });
+    if (!result.deletedCount)
+      throw new ConflictException("Invitation déjà traitée.");
+    return { revoked: true };
   }
 
   async invite(id: string, email: string, role: "member" | "coach") {
