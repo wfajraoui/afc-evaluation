@@ -8,6 +8,9 @@ import {
   UserOutlined,
   DatabaseOutlined,
 } from '@ant-design/icons';
+import InviteButton from "./InviteButton";
+import { setAuthToken, getAuthToken } from '@/services/api';
+import { useEffect, useState } from 'react';
 
 const { Header } = Layout;
 
@@ -16,6 +19,11 @@ type MenuItem = Required<MenuProps>['items'][number];
 const Navbar = () => {
   const navigate = useNavigate();
   const location = useLocation();
+  const [isAuthenticated, setIsAuthenticated] = useState<boolean>(!!getAuthToken());
+
+  useEffect(() => {
+    setIsAuthenticated(!!getAuthToken());
+  }, [location.pathname]);
 
   const items: MenuItem[] = [
     {
@@ -51,9 +59,25 @@ const Navbar = () => {
         },
       ],
     },
+    isAuthenticated
+      ? {
+          key: 'logout',
+          label: 'Déconnexion',
+          icon: <UserOutlined />,
+        }
+      : {
+          key: '/auth',
+          label: 'Connexion',
+          icon: <UserOutlined />,
+        },
   ];
 
   const handleMenuClick = (e: { key: string }) => {
+    if (e.key === 'logout') {
+      setAuthToken();
+      navigate('/auth');
+      return;
+    }
     if (e.key !== 'evaluations' && e.key !== 'admin') {
       navigate(e.key);
     }
@@ -69,6 +93,7 @@ const Navbar = () => {
       <div style={{ color: 'white', fontSize: '20px', fontWeight: 'bold', marginRight: '40px' }}>
         AFC Evaluation
       </div>
+      <InviteButton />
       <Menu
         theme="dark"
         mode="horizontal"

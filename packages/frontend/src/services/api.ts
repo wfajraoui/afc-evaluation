@@ -10,6 +10,7 @@ import {
 } from '@afc-evaluation/shared';
 
 const API_BASE_URL = import.meta.env.VITE_API_URL || '/api/v1';
+export const TOKEN_KEY = 'afc-auth-token';
 
 const api = axios.create({
   baseURL: API_BASE_URL,
@@ -17,6 +18,46 @@ const api = axios.create({
     'Content-Type': 'application/json',
   },
 });
+
+export const setAuthToken = (token?: string) => {
+  if (token) {
+    localStorage.setItem(TOKEN_KEY, token);
+    api.defaults.headers.common.Authorization = `Bearer ${token}`;
+  } else {
+    localStorage.removeItem(TOKEN_KEY);
+    delete api.defaults.headers.common.Authorization;
+  }
+};
+
+export const getAuthToken = () => localStorage.getItem(TOKEN_KEY);
+
+const savedToken = getAuthToken();
+if (savedToken) {
+  api.defaults.headers.common.Authorization = `Bearer ${savedToken}`;
+}
+
+api.interceptors.response.use(
+  (response) => response,
+  (error) => {
+    if (error?.response?.status === 401) {
+      setAuthToken();
+      if (!window.location.pathname.startsWith('/auth')) {
+        window.location.href = '/auth';
+      }
+    }
+    return Promise.reject(error);
+  },
+);
+
+export const authApi = {
+  me: () => api.get<{ role: 'member' | 'coach' | 'admin' }>('/auth/me'),
+  invite: (data: { email: string; role: 'member' | 'coach' }) =>
+    api.post<{ token: string }>('/auth/invitations', data),
+  register: (data: { token: string; email: string; password: string }) =>
+    api.post<{ accessToken: string; user: { id: string; email: string } }>('/auth/register', data),
+  login: (data: { email: string; password: string }) =>
+    api.post<{ accessToken: string; user: { id: string; email: string } }>('/auth/login', data),
+};
 
 export const gradeApi = {
   getAll: () => api.get<Grade[]>('/grades'),

@@ -1,0 +1,49 @@
+services:
+  mongodb:
+    image: mongo:7.0
+    restart: unless-stopped
+    environment:
+      MONGO_INITDB_ROOT_USERNAME: admin
+      MONGO_INITDB_ROOT_PASSWORD: ${OVH_AFC_MONGO_ROOT_PASSWORD:?required}
+      OVH_AFC_MONGO_PASSWORD: ${OVH_AFC_MONGO_PASSWORD:?required}
+    volumes:
+      - mongo_data:/data/db
+      - ./scripts/afc-user.js:/docker-entrypoint-initdb.d/01-user.js:ro
+    healthcheck:
+      test: ["CMD", "mongosh", "--host", "mongodb", "--quiet", "--eval", "db.adminCommand('ping')"]
+      interval: 10s
+      timeout: 8s
+      retries: 10
+  backend:
+    build:
+      context: .
+      dockerfile: Dockerfile.backend
+    working_dir: /app/packages/backend
+    command: ["node", "dist/main.js"]
+    restart: unless-stopped
+    depends_on:
+      mongodb:
+        condition: service_healthy
+    environment:
+      DATABASE_URI: mongodb://afc:${OVH_AFC_MONGO_PASSWORD:?required}@mongodb:27017/afc-evaluation
+      PORT: "3001"
+      NODE_ENV: production
+      JWT_SECRET: ${OVH_AFC_JWT_SECRET:?required}
+      JWT_EXPIRES_IN: 1d
+      OVH_AFC_ORIGIN: ${OVH_AFC_ORIGIN:?required}
+    volumes:
+      - uploads:/app/packages/backend/uploads
+  frontend:
+    build:
+      context: .
+      dockerfile: Dockerfile.frontend
+      args:
+        VITE_API_URL: /api/v1
+    restart: unless-stopped
+    depends_on:
+      - backend
+    expose:
+      - "80"
+volumes:
+  mongo_data:
+  uploads:

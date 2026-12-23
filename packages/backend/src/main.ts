@@ -11,6 +11,7 @@ async function bootstrap() {
     origin: (origin, callback) => {
       if (
         !origin ||
+        origin === process.env.OVH_AFC_ORIGIN ||
         origin.startsWith("http://localhost:") ||
         origin.startsWith("https://localhost:")
       ) {

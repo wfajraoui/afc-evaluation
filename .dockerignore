@@ -1,0 +1,16 @@
+node_modules
+packages/*/node_modules
+packages/frontend/dist
+packages/backend/dist
+packages/backend/uploads
+.pnpm-store
+.git
+.DS_Store
+npm-debug.log*
+pnpm-debug.log*
+
+**/.env*
+**/*.pem
+**/*.key
+**/dist
+**/*.tsbuildinfo
