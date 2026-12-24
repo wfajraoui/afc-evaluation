@@ -4,6 +4,7 @@ export type Role = "admin" | "coach" | "member";
 export type Profile = {
   role: Role;
   owner: boolean;
+  preview?: boolean;
   userId: string;
   email: string;
 };

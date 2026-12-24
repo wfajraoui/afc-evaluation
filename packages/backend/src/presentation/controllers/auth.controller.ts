@@ -1,4 +1,4 @@
-import { SetMetadata } from "@nestjs/common";
+import { ForbiddenException, SetMetadata } from "@nestjs/common";
 import { Body, Controller, Get, Post, Req } from "@nestjs/common";
 import { Request } from "express";
 import { AuthService } from "@/application/services/auth.service";
@@ -8,7 +8,7 @@ import { RegisterDto } from "../dtos/register.dto";
 
 import { IsEmail, IsIn, IsMongoId } from "class-validator";
 
-type Session = Request & { user: { userId: string } };
+type Session = Request & { user: { userId: string; role: string } };
 
 class TargetDto {
   @IsMongoId()
@@ -41,6 +41,7 @@ export class AuthController {
 
   @Get("team")
   team(@Req() req: Session) {
+    if (req.user.role !== "admin") throw new ForbiddenException();
     return this.authService.team(req.user.userId);
   }
 

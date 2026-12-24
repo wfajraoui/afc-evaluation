@@ -1,3 +1,4 @@
+import { message } from 'antd';
 import axios from 'axios';
 import {
   Fighter,
@@ -24,12 +25,22 @@ export const setAuthToken = (token?: string) => {
     localStorage.setItem(TOKEN_KEY, token);
     api.defaults.headers.common.Authorization = `Bearer ${token}`;
   } else {
+    sessionStorage.removeItem('afc-preview');
     localStorage.removeItem(TOKEN_KEY);
     delete api.defaults.headers.common.Authorization;
   }
 };
 
 export const getAuthToken = () => localStorage.getItem(TOKEN_KEY);
+
+// Freeze the role for this page so other tabs cannot change its permissions.
+export const previewRole = sessionStorage.getItem('afc-preview');
+export function switchPreview(role?: import('../components/Session').Role) {
+  if (role) sessionStorage.setItem('afc-preview', role);
+  else sessionStorage.removeItem('afc-preview');
+  window.location.replace('/');
+}
+if (previewRole) api.defaults.headers.common['X-AFC-Preview'] = previewRole;
 
 const savedToken = getAuthToken();
 if (savedToken) {
@@ -39,6 +50,8 @@ if (savedToken) {
 api.interceptors.response.use(
   (response) => response,
   (error) => {
+    if (previewRole && error.response?.status === 403 && error.config?.method !== 'get')
+      void message.warning('Aperçu en lecture seule. Quittez l’aperçu pour enregistrer des modifications.');
     if (error?.response?.status === 401) {
       setAuthToken();
       if (!window.location.pathname.startsWith('/auth')) {

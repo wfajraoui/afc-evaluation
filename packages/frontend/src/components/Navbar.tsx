@@ -3,6 +3,9 @@ import { Button, Dropdown } from 'antd';
 import { MenuOutlined, TeamOutlined } from '@ant-design/icons';
 import { setAuthToken } from '@/services/api';
 import { useProfile } from './Session';
+import { previewItems } from './RolePreview';
+import { switchPreview } from '@/services/api';
+import type { Role } from './Session';
 import InviteButton from './InviteButton';
 
 export default function Navbar() {
@@ -27,6 +30,7 @@ export default function Navbar() {
         </a>
       ),
     },
+    ...(profile.owner || profile.preview ? previewItems : []),
     { key: 'logout', label: 'Déconnexion', danger: true },
   ];
   return (
@@ -45,6 +49,7 @@ export default function Navbar() {
         menu={{
           items,
           onClick: ({ key }) => {
+            if (key.startsWith('view-')) return switchPreview(key.slice(5) as Role);
             if (key === 'help') return;
             if (key === 'logout') {
               setAuthToken();

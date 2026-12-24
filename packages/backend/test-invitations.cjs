@@ -56,6 +56,21 @@ async function run() {
     await invite(admin, m, "admin", 400);
     const coach = (await reg(c, (await invite(admin, c, "coach")).token))
       .accessToken;
+    const preview = (bearer, role, path = "me", method = "GET") =>
+      fetch(url + "/auth/" + path, {
+        method,
+        headers: { Authorization: "Bearer " + bearer, "X-AFC-Preview": role },
+      });
+    for (const role of ["member", "coach", "admin"]) {
+      const profile = await (await preview(admin, role)).json();
+      assert.equal(profile.role, role);
+      assert.equal(profile.owner, false);
+      assert.equal(profile.preview, true);
+      assert.equal((await preview(admin, role, "team")).status, role === "admin" ? 200 : 403);
+      assert.equal((await preview(admin, role, "role", "POST")).status, 403);
+    }
+    assert.equal((await preview(coach, "admin")).status, 403);
+    assert.equal((await preview(admin, "owner")).status, 403);
     await invite(coach, m, "coach", 403);
     await invite(coach, c, "member", 409);
     const first = await invite(coach, m, "member");

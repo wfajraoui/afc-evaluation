@@ -29,7 +29,16 @@ export class JwtAuthGuard extends AuthGuard("jwt") {
     if (err || !user) {
       throw err || new UnauthorizedException();
     }
-    const method = context.switchToHttp().getRequest().method;
+    const request = context.switchToHttp().getRequest();
+    const { method, headers } = request;
+    const preview = headers["x-afc-preview"];
+    if (preview !== undefined) {
+      if (!user.owner || !["admin", "coach", "member"].includes(preview))
+        throw new ForbiddenException();
+      if (!["GET", "HEAD"].includes(method))
+        throw new ForbiddenException("Aperçu en lecture seule");
+      return { ...user, role: preview, owner: false, preview: true };
+    }
     const policy = this.reflector.get<string>("afc:write", context.getClass());
     // Account mutations check the caller and target inside AuthService.
     if (policy !== "account" && !["GET", "HEAD"].includes(method)) {
